@@ -6,6 +6,16 @@
   <title>Zunio — Learn & Share</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    html.auth-checking body {
+        visibility: hidden;
+    }
+</style>
+
+<script>
+    document.documentElement.classList.add("auth-checking");
+</script>
 </head>
 <body>
 
@@ -122,7 +132,7 @@
     <p class="copyright">© 2026 Zunio. All rights reserved.</p>
   </footer>
 
- <script type="module">
+<script type="module">
     import { auth } from "./JS/firebase-config.js";
 
     import {
@@ -130,9 +140,13 @@
     } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
 
     onAuthStateChanged(auth, (user) => {
+
         if (user) {
             window.location.replace("./pages/community.html");
+        } else {
+            document.documentElement.classList.remove("auth-checking");
         }
+
     });
 </script>
 
