@@ -1,447 +1,452 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --font-main: 'Plus Jakarta Sans', sans-serif;
-  --bg-main: #f4f3f8;
-  --primary-purple: #ffa55c;
-  --primary-dark-purple: #1f1b2e;
-  --soft-lavender: #e8e3f5;
-  --text-dark: #2d283e;
-  --text-muted: #6e6a7c;
-  --radius-lg: 32px;
-  --radius-md: 20px;
+    --font-main: 'Plus Jakarta Sans', sans-serif;
+    --bg-main: #f4f3f8;
+    --primary-purple: #ffa55c;
+    --primary-dark-purple: #1f1b2e;
+    --soft-lavender: #e8e3f5;
+    --text-dark: #2d283e;
+    --text-muted: #6e6a7c;
+    --radius-lg: 32px;
+    --radius-md: 20px;
 }
 
+/* =========================================
+   GLOBAL
+========================================= */
+
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
 body {
-  font-family: var(--font-main);
-  background-color: var(--bg-main);
-  color: var(--text-dark);
-  line-height: 1.6;
+    font-family: var(--font-main);
+    background-color: var(--bg-main);
+    color: var(--text-dark);
+    line-height: 1.6;
+    overflow-x: hidden;
 }
 
-/* ==========================================================================
-   1. HERO SECTION (BACKGROUND WITH GLASS CARD)
-   ========================================================================== */
+/* =========================================
+   1. HERO SECTION
+========================================= */
+
 .hero-container {
-  min-height: 95vh;
-  padding: 1.5rem;
-  background: url('../images/orange.jpg') center/cover no-repeat;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    min-height: 95vh;
+    padding: 1.5rem;
+    background: url('../images/orange.jpg') center/cover no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .glass-overlay-card {
-  width: 100%;
-  max-width: 1200px;
-  min-height: 85vh;
-  background: rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: var(--radius-lg);
-  padding: 2.5rem 3rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+    width: 100%;
+    max-width: 1200px;
+    min-height: 85vh;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
 }
 
-/* Glass Navbar Top */
+/* =========================================
+   NAVBAR
+========================================= */
+
 .navbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .logo {
-  font-size: 1.8rem;
-  font-weight: 800;
-  color: #fff;
-  letter-spacing: -0.5px;
-  text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.2);
 }
 
 .nav-actions {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
 }
 
 .login-btn {
-  text-decoration: none;
-  color: #000000;
-  font-weight: 600;
-  padding: 0.5rem 1rem;
+    text-decoration: none;
+    color: #000;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
 }
 
 .signup-btn {
-  text-decoration: none;
-  background: rgba(255, 255, 255, 0.85);
-  color: var(--text-dark);
-  font-weight: 700;
-  padding: 0.6rem 1.4rem;
-  border-radius: 50px;
-  backdrop-filter: blur(5px);
-  transition: all 0.3s ease;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--text-dark);
+    font-weight: 700;
+    padding: 0.6rem 1.4rem;
+    border-radius: 50px;
+    backdrop-filter: blur(5px);
+    transition: all 0.3s ease;
 }
 
 .signup-btn:hover {
-  background: #ffffff;
-  transform: translateY(-2px);
+    background: #fff;
+    transform: translateY(-2px);
 }
 
-/* Hero Center */
+/* =========================================
+   HERO CENTER
+========================================= */
+
 .hero-center-content {
-  text-align: center;
-  margin: 3rem auto;
-  max-width: 700px;
+    text-align: center;
+    margin: 3rem auto;
+    max-width: 700px;
 }
 
 .hero-label {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #fffdfd;
-  letter-spacing: 2px;
-  margin-bottom: 1rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #fffdfd;
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
 }
 
 .hero-center-content h1 {
-  font-size: 4rem;
-  font-weight: 800;
-  color: #fff;
-  line-height: 1.1;
-  margin-bottom: 1rem;
-  text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    font-size: 4rem;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.2);
 }
 
 .hero-sub {
-  color: rgba(255, 255, 255, 0.95);
-  font-size: 1.1rem;
-  margin-bottom: 2rem;
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
 }
 
 .hero-cta-btn {
-  display: inline-block;
-  text-decoration: none;
-  background: rgba(255, 255, 255, 0.9);
-  color: var(--text-dark);
-  font-weight: 700;
-  padding: 0.8rem 2rem;
-  border-radius: 50px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-  transition: all 0.3s;
+    display: inline-block;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--text-dark);
+    font-weight: 700;
+    padding: 0.8rem 2rem;
+    border-radius: 50px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    transition: all 0.3s;
 }
 
 .hero-cta-btn:hover {
-  background: #fff;
-  transform: scale(1.03);
+    background: #fff;
+    transform: scale(1.03);
 }
 
-/* ==========================================================================
-   LIQUID GLASS BOTTOM BAR (Menu + Search Bar)
-   ========================================================================== */
-/* ==========================================================================
-   LIQUID GLASS BOTTOM BAR (Light Orange & Dark Text)
-   ========================================================================== */
+/* =========================================
+   2. GLASS BOTTOM BAR
+========================================= */
+
 .glass-bottom-bar {
-  /* နောက်ခံကို လိမ္မော်ရောင်အဖျော့ကြည်ကြည် မွမ်းမံထားခြင်း */
-  background: rgba(255, 232, 214, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 122, 26, 0.3);
-  border-radius: 50px;
-  padding: 0.6rem 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  box-shadow: 0 8px 32px rgba(255, 122, 26, 0.12);
+    background: rgba(255, 232, 214, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 122, 26, 0.3);
+    border-radius: 50px;
+    padding: 0.6rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 8px 32px rgba(255, 122, 26, 0.12);
 }
 
 .glass-bottom-bar .nav-links {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
 }
 
-/* Menu Button စာသားနှင့် Icon များကို အမဲရောင် ပြောင်းခြင်း */
 .glass-bottom-bar .nav-links a {
-  text-decoration: none;
-  color: #1e293b; /* 👈 အမဲရောင်/Dark Slate စာသား */
-  font-weight: 700;
-  font-size: 0.88rem;
-  padding: 0.5rem 1rem;
-  border-radius: 30px;
-  background: rgba(255, 255, 255, 0.6); /* 👈 အဖြူရောင်ဖျော့ အောက်ခံ */
-  border: 1px solid rgba(255, 122, 26, 0.2);
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
+    text-decoration: none;
+    color: #1e293b;
+    font-weight: 700;
+    font-size: 0.88rem;
+    padding: 0.5rem 1rem;
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 122, 26, 0.2);
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
 }
 
-/* Mouse တင်လိုက်ချိန် (Hover) လိမ္မော်ရောင်ပြောင်းခြင်း */
 .glass-bottom-bar .nav-links a:hover {
-  background: #ff7a1a; /* 👈 Hover လုပ်ချိန် လိမ္မော်ရောင် */
-  color: #ffffff;      /* 👈 Hover လုပ်ချိန် စာသားအဖြူရောင် */
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(255, 122, 26, 0.3);
+    background: #ff7a1a;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 122, 26, 0.3);
 }
 
-/* Search Box ကို လိမ္မော်ဖျော့နောက်ခံနှင့် အမဲရောင်စာသား ပြောင်းခြင်း */
+/* =========================================
+   SEARCH BOX
+========================================= */
+
 .glass-search-box {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(255, 122, 26, 0.3);
-  border-radius: 30px;
-  padding: 0.4rem 1rem;
-  color: #1e293b; /* 👈 Icon အမဲရောင် */
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(255, 122, 26, 0.3);
+    border-radius: 30px;
+    padding: 0.4rem 1rem;
+    color: #1e293b;
 }
 
-/* Search Box ထဲ ရိုက်ထည့်သည့် စာသားကို အမဲရောင်ပြောင်းခြင်း */
 .glass-search-box input {
-  border: none;
-  outline: none;
-  background: transparent;
-  color: #1e293b; /* 👈 ရိုက်ထည့်သော စာသားအမဲရောင် */
-  font-size: 0.85rem;
-  width: 130px;
-  font-weight: 600;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #1e293b;
+    font-size: 0.85rem;
+    width: 130px;
+    font-weight: 600;
 }
 
-/* Search... ဆိုသည့် Placeholder စာသားအရောင် */
 .glass-search-box input::placeholder {
-  color: #64748b; /* 👈 Placeholder မီးခိုး/အမဲဖျော့ */
+    color: #64748b;
 }
 
-/* ==========================================================================
-   2. CARD SECTIONS
-   ========================================================================== */
+/* =========================================
+   3. SECTION BLOCKS
+========================================= */
+
 .section-block {
-  max-width: 1140px;
-  margin: 5rem auto;
-  padding: 0 1.5rem;
+    max-width: 1140px;
+    margin: 5rem auto;
+    padding: 0 1.5rem;
 }
 
 .section-title-wrap {
-  text-align: center;
-  margin-bottom: 3rem;
+    text-align: center;
+    margin-bottom: 3rem;
 }
 
 .section-label {
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: var(--primary-purple);
-  margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--primary-purple);
+    margin-bottom: 0.5rem;
 }
 
 .section-title-wrap h2 {
-  font-size: 2.2rem;
-  font-weight: 800;
+    font-size: 2.2rem;
+    font-weight: 800;
 }
 
-/* Split Grid System */
-.card-grid-split {
-  display: grid;
-  grid-template-columns: 1fr 1.5fr 1fr;
-  gap: 1.5rem;
-  align-items: center;
-}
+/* =========================================
+   CARD GRID
+========================================= */
 
+.card-grid-split,
 .card-grid-split.reverse {
-  grid-template-columns: 1fr 1.5fr 1fr;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr 1fr;
+    gap: 1.5rem;
+    align-items: center;
 }
 
-/* Media Card (Image) */
 .media-card {
-  height: 280px;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    height: 280px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
 }
 
 .media-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
-/* Content Block Card */
+/* =========================================
+   CONTENT CARD
+========================================= */
+
 .content-block-card {
-  padding: 2.5rem;
-  border-radius: var(--radius-md);
-  min-height: 280px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    padding: 2.5rem;
+    border-radius: var(--radius-md);
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
 }
 
 .content-block-card.purple-theme {
-  background: var(--primary-purple);
-  color: #fff;
+    background: var(--primary-purple);
+    color: #fff;
 }
 
 .content-block-card.dark-theme {
-  background: var(--primary-dark-purple);
-  color: #fff;
+    background: var(--primary-dark-purple);
+    color: #fff;
 }
 
 .content-block-card h3 {
-  font-size: 1.5rem;
-  margin-bottom: 0.8rem;
+    font-size: 1.5rem;
+    margin-bottom: 0.8rem;
 }
 
 .content-block-card p {
-  font-size: 0.95rem;
-  opacity: 0.9;
+    font-size: 0.95rem;
+    opacity: 0.9;
 }
 
-/* Callout Card */
+/* =========================================
+   CALLOUT CARD
+========================================= */
+
 .callout-card {
-  background: #fff;
-  padding: 2rem;
-  border-radius: var(--radius-md);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.04);
-  text-align: center;
-  border: 1px solid rgba(0,0,0,0.03);
+    background: #fff;
+    padding: 2rem;
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+    text-align: center;
+    border: 1px solid rgba(0,0,0,0.03);
 }
 
 .callout-card p {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  margin-bottom: 1.2rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 1.2rem;
 }
 
 .text-link-btn {
-  text-decoration: none;
-  background: var(--soft-lavender);
-  color: var(--primary-purple);
-  padding: 0.6rem 1.2rem;
-  border-radius: 50px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  display: inline-block;
-  transition: background 0.3s;
+    text-decoration: none;
+    background: var(--soft-lavender);
+    color: var(--primary-purple);
+    padding: 0.6rem 1.2rem;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: inline-block;
+    transition: background 0.3s;
 }
 
 .text-link-btn:hover {
-  background: var(--primary-purple);
-  color: #fff;
+    background: var(--primary-purple);
+    color: #fff;
 }
 
 .pill-group {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 1.2rem;
-  flex-wrap: wrap;
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.2rem;
+    flex-wrap: wrap;
 }
 
 .pill {
-  background: rgba(255,255,255,0.15);
-  padding: 0.3rem 0.8rem;
-  border-radius: 20px;
-  font-size: 0.75rem;
+    background: rgba(255,255,255,0.15);
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
 }
 
-/* Banner Section */
+/* =========================================
+   4. BANNER SECTION
+========================================= */
+
 .banner-section {
-  background: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1800&q=80') center/cover no-repeat;
-  border-radius: var(--radius-lg);
-  padding: 4rem 2rem;
+    background: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1800&q=80') center/cover no-repeat;
+    border-radius: var(--radius-lg);
+    padding: 4rem 2rem;
 }
 
 .banner-glass-card {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(15px);
-  padding: 3rem;
-  border-radius: var(--radius-md);
-  max-width: 600px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(15px);
+    padding: 3rem;
+    border-radius: var(--radius-md);
+    max-width: 600px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
 }
 
 .banner-glass-card h2 {
-  font-size: 1.8rem;
-  margin-bottom: 0.5rem;
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
 }
 
 .banner-glass-card p {
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  margin-bottom: 1.5rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
 }
 
 .search-bar-mock {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  padding: 0.8rem 1.2rem;
-  border-radius: 50px;
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  color: var(--text-muted);
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    padding: 0.8rem 1.2rem;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: var(--text-muted);
 }
 
 .search-bar-mock input {
-  border: none;
-  outline: none;
-  width: 100%;
-  background: transparent;
+    border: none;
+    outline: none;
+    width: 100%;
+    background: transparent;
 }
 
-/* Footer */
+/* =========================================
+   5. FOOTER
+========================================= */
+
 .footer {
-  text-align: center;
-  padding: 3rem 1.5rem;
-  background: #fff;
-  border-top: 1px solid #e2e8f0;
+    text-align: center;
+    padding: 3rem 1.5rem;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
 }
 
 .footer .logo {
-  color: var(--text-dark);
-  margin-bottom: 0.5rem;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
 }
 
 .footer p {
-  color: var(--text-muted);
-  font-size: 0.9rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
 }
 
 .footer .copyright {
-  font-size: 0.8rem;
-  margin-top: 0.5rem;
+    font-size: 0.8rem;
+    margin-top: 0.5rem;
 }
 
-/* Responsive */
-@media (max-width: 900px) {
-  .glass-bottom-bar {
-    flex-direction: column;
-    gap: 1rem;
-    border-radius: 20px;
-  }
-  .card-grid-split, .card-grid-split.reverse {
-    grid-template-columns: 1fr;
-  }
-  .hero-center-content h1 {
-    font-size: 2.8rem;
-  }
-}
+/* =========================================
+   6. TABLET RESPONSIVE
+========================================= */
 
-
-/* =========================================================
-   📱 MOBILE RESPONSIVE DESIGN
-   ========================================================= */
-
-/* Tablet */
 @media (max-width: 900px) {
 
     .hero-container {
@@ -495,21 +500,17 @@ body {
     }
 }
 
-
-/* =========================================================
-   📱 PHONE
-   ========================================================= */
+/* =========================================
+   7. MOBILE RESPONSIVE
+========================================= */
 
 @media (max-width: 600px) {
-
-    /* ---------- BODY ---------- */
 
     body {
         overflow-x: hidden;
     }
 
-
-    /* ---------- HERO ---------- */
+    /* HERO */
 
     .hero-container {
         min-height: 100svh;
@@ -525,8 +526,7 @@ body {
         justify-content: space-between;
     }
 
-
-    /* ---------- NAVBAR ---------- */
+    /* NAVBAR */
 
     .navbar {
         width: 100%;
@@ -550,8 +550,7 @@ body {
         padding: 0.5rem 0.85rem;
     }
 
-
-    /* ---------- HERO CENTER ---------- */
+    /* HERO CONTENT */
 
     .hero-center-content {
         margin: 1.5rem auto;
@@ -582,39 +581,40 @@ body {
         padding: 0.7rem 1.4rem;
     }
 
-
-    /* =====================================================
-       BOTTOM GLASS BAR
-       ===================================================== */
+    /* BOTTOM BAR - 2 COLUMN GRID */
 
     .glass-bottom-bar {
         width: 100%;
-        padding: 0.7rem;
+        padding: 0.8rem;
         gap: 0.7rem;
         border-radius: 20px;
+        flex-direction: column;
     }
 
     .glass-bottom-bar .nav-links {
         width: 100%;
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 0.4rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
     }
 
     .glass-bottom-bar .nav-links a {
-        justify-content: center;
-        padding: 0.55rem 0.35rem;
-        font-size: 0.7rem;
+        width: 100%;
+        min-height: 43px;
+        padding: 0.65rem 0.4rem;
+        font-size: 0.78rem;
+        font-weight: 700;
         white-space: nowrap;
-        border-radius: 14px;
+        text-align: center;
+        justify-content: center;
+        border-radius: 13px;
     }
 
-
-    /* ---------- SEARCH ---------- */
+    /* SEARCH */
 
     .glass-search-box {
         width: 100%;
-        min-height: 40px;
+        min-height: 42px;
         padding: 0.4rem 0.8rem;
         border-radius: 16px;
     }
@@ -625,10 +625,7 @@ body {
         font-size: 0.78rem;
     }
 
-
-    /* =====================================================
-       SECTION
-       ===================================================== */
+    /* SECTION */
 
     .section-block {
         width: 100%;
@@ -638,6 +635,7 @@ body {
 
     .section-title-wrap {
         margin-bottom: 2rem;
+        width: 100%;
     }
 
     .section-label {
@@ -645,15 +643,17 @@ body {
         letter-spacing: 1.5px;
     }
 
+    /* DISCOVER SCHOLARSHIPS HEADING */
+
     .section-title-wrap h2 {
-        font-size: 1.65rem;
-        line-height: 1.2;
+        font-size: 1.4rem;
+        line-height: 1.3;
+        max-width: 100%;
+        text-align: center;
+        overflow-wrap: break-word;
     }
 
-
-    /* =====================================================
-       CARD GRID
-       ===================================================== */
+    /* CARD GRID */
 
     .card-grid-split,
     .card-grid-split.reverse {
@@ -663,8 +663,7 @@ body {
         width: 100%;
     }
 
-
-    /* ---------- IMAGE ---------- */
+    /* IMAGE */
 
     .media-card {
         width: 100%;
@@ -672,8 +671,7 @@ body {
         border-radius: 18px;
     }
 
-
-    /* ---------- CONTENT CARD ---------- */
+    /* CONTENT CARD */
 
     .content-block-card {
         width: 100%;
@@ -692,11 +690,13 @@ body {
         line-height: 1.65;
     }
 
-
-    /* ---------- CALLOUT ---------- */
+    /* CALLOUT CARD - REDUCED WIDTH */
 
     .callout-card {
-        width: 100%;
+        width: 90%;
+        max-width: 420px;
+        margin-left: auto;
+        margin-right: auto;
         padding: 1.5rem;
         border-radius: 18px;
     }
@@ -720,10 +720,7 @@ body {
         padding: 0.25rem 0.65rem;
     }
 
-
-    /* =====================================================
-       BANNER
-       ===================================================== */
+    /* BANNER */
 
     .banner-section {
         margin: 0 1rem;
@@ -758,10 +755,7 @@ body {
         min-width: 0;
     }
 
-
-    /* =====================================================
-       FOOTER
-       ===================================================== */
+    /* FOOTER */
 
     .footer {
         padding: 2.2rem 1rem;
@@ -780,10 +774,9 @@ body {
     }
 }
 
-
-/* =========================================================
-   📱 VERY SMALL PHONES
-   ========================================================= */
+/* =========================================
+   8. VERY SMALL PHONES
+========================================= */
 
 @media (max-width: 380px) {
 
@@ -812,9 +805,24 @@ body {
         font-size: 0.82rem;
     }
 
+    /* MENU */
+
+    .glass-bottom-bar .nav-links {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.45rem;
+    }
+
     .glass-bottom-bar .nav-links a {
-        font-size: 0.63rem;
-        padding: 0.5rem 0.2rem;
+        font-size: 0.7rem;
+        padding: 0.55rem 0.2rem;
+        min-height: 40px;
+    }
+
+    /* SECTION HEADING */
+
+    .section-title-wrap h2 {
+        font-size: 1.2rem;
+        line-height: 1.35;
     }
 
     .media-card {
@@ -825,15 +833,18 @@ body {
         padding: 1.3rem;
     }
 
-    .section-title-wrap h2 {
-        font-size: 1.45rem;
+    /* CALLOUT CARD */
+
+    .callout-card {
+        width: 90%;
+        max-width: 340px;
+        padding: 1.2rem;
     }
 }
 
-
-/* =========================================================
-   📱 LANDSCAPE PHONE
-   ========================================================= */
+/* =========================================
+   9. LANDSCAPE PHONE
+========================================= */
 
 @media (max-width: 900px) and (orientation: landscape) {
 
@@ -855,5 +866,49 @@ body {
 
     .hero-sub {
         margin-bottom: 1rem;
+    }
+}
+
+/* =========================================
+   SCHOLARSHIP CARD WIDTH FIX
+========================================= */
+
+@media (max-width: 600px) {
+
+    .banner-section {
+        width: calc(100% - 2rem);
+        margin: 0 auto;
+        padding: 1.5rem 0.8rem;
+        box-sizing: border-box;
+    }
+
+    .banner-glass-card {
+        width: 90%;
+        max-width: 420px;
+        margin: 0 auto;
+        padding: 1.3rem;
+        box-sizing: border-box;
+    }
+
+    .banner-glass-card h2 {
+        font-size: 1.25rem;
+        line-height: 1.35;
+    }
+
+    .banner-glass-card p {
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .banner-section {
+        width: calc(100% - 1.5rem);
+        padding: 1.2rem 0.6rem;
+    }
+
+    .banner-glass-card {
+        width: 92%;
+        padding: 1.1rem;
     }
 }
