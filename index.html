@@ -122,6 +122,20 @@
     <p class="copyright">© 2026 Zunio. All rights reserved.</p>
   </footer>
 
+ <script type="module">
+    import { auth } from "./JS/firebase-config.js";
+
+    import {
+        onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            window.location.replace("./pages/community.html");
+        }
+    });
+</script>
+
 <script src="js/animation.js"></script>
 </body>
 </html>
