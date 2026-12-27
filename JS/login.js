@@ -1,6 +1,6 @@
-
 /* ========================================
    ZUNIO - LOGIN
+   Persistent Login Session
 ======================================== */
 
 import { auth } from "./firebase-config.js";
@@ -9,8 +9,10 @@ import {
     signInWithEmailAndPassword,
     setPersistence,
     browserLocalPersistence,
-    sendPasswordResetEmail
+    sendPasswordResetEmail,
+    onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+
 
 const loginForm = document.getElementById("loginForm");
 const loginEmail = document.getElementById("loginEmail");
@@ -21,14 +23,50 @@ const buttonText = document.getElementById("buttonText");
 const loginMessage = document.getElementById("loginMessage");
 const forgotPassword = document.getElementById("forgotPassword");
 
+
+// ========================================
+// MESSAGE
+// ========================================
+
 function showMessage(message, type = "error") {
+    if (!loginMessage) return;
+
     loginMessage.textContent = message;
     loginMessage.className = `message show ${type}`;
 }
 
-// Show / hide password
-document.querySelectorAll(".password-toggle").forEach((button) => {
+
+// ========================================
+// CHECK EXISTING LOGIN SESSION
+// ========================================
+
+let authReady = false;
+
+onAuthStateChanged(auth, user => {
+
+    if (user) {
+
+        // Already logged in
+        window.location.replace(
+            new URL("./pages/community.html", window.location.href).href
+        );
+
+        return;
+    }
+
+    authReady = true;
+
+});
+
+
+// ========================================
+// SHOW / HIDE PASSWORD
+// ========================================
+
+document.querySelectorAll(".password-toggle").forEach(button => {
+
     button.addEventListener("click", () => {
+
         const target = document.getElementById(button.dataset.target);
 
         if (!target) return;
@@ -36,17 +74,31 @@ document.querySelectorAll(".password-toggle").forEach((button) => {
         const showPassword = target.type === "password";
 
         target.type = showPassword ? "text" : "password";
+
         button.textContent = showPassword ? "Hide" : "Show";
+
         button.setAttribute(
             "aria-label",
             showPassword ? "Hide password" : "Show password"
         );
+
     });
+
 });
 
-// Login
-loginForm?.addEventListener("submit", async (event) => {
+
+// ========================================
+// LOGIN
+// ========================================
+
+loginForm?.addEventListener("submit", async event => {
+
     event.preventDefault();
+
+    if (!authReady) {
+        showMessage("Please wait. Checking login session...");
+        return;
+    }
 
     const email = loginEmail.value.trim();
     const password = loginPassword.value;
@@ -58,37 +110,46 @@ loginForm?.addEventListener("submit", async (event) => {
     buttonText.textContent = "Signing in...";
 
     try {
+
+        // Keep login session after browser restart
         await setPersistence(auth, browserLocalPersistence);
 
-        await signInWithEmailAndPassword(auth, email, password);
+        await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
 
         showMessage("Login successful!", "success");
 
-        window.location.assign(
-        new URL("./community.html", window.location.href).href
+        window.location.replace(
+            new URL("./community.html", window.location.href).href
         );
-        
-        return;
-
-
-        // No automatic redirect.
 
     } catch (error) {
+
         console.error("Login error:", error);
 
         const messages = {
+
             "auth/invalid-credential":
                 "Incorrect email or password. Please try again.",
+
             "auth/user-not-found":
                 "No account found with this email.",
+
             "auth/wrong-password":
                 "Incorrect password. Please try again.",
+
             "auth/invalid-email":
                 "Please enter a valid email address.",
+
             "auth/too-many-requests":
                 "Too many attempts. Please try again later.",
+
             "auth/network-request-failed":
                 "Network error. Please check your internet connection."
+
         };
 
         showMessage(
@@ -97,20 +158,29 @@ loginForm?.addEventListener("submit", async (event) => {
         );
 
     } finally {
+
         loginButton.disabled = false;
         buttonText.textContent = "Log In";
+
     }
+
 });
 
-// Forgot password
+
+// ========================================
+// FORGOT PASSWORD
+// ========================================
+
 forgotPassword?.addEventListener("click", async () => {
+
     const email = loginEmail.value.trim();
 
     if (!email) {
-        showMessage(
-            "Please enter your email address first."
-        );
+
+        showMessage("Please enter your email address first.");
+
         loginEmail.focus();
+
         return;
     }
 
@@ -118,6 +188,7 @@ forgotPassword?.addEventListener("click", async () => {
     forgotPassword.textContent = "Sending...";
 
     try {
+
         await sendPasswordResetEmail(auth, email);
 
         showMessage(
@@ -126,18 +197,28 @@ forgotPassword?.addEventListener("click", async () => {
         );
 
     } catch (error) {
+
         console.error("Password reset error:", error);
 
         if (error.code === "auth/invalid-email") {
+
             showMessage("Please enter a valid email address.");
+
         } else if (error.code === "auth/too-many-requests") {
+
             showMessage("Too many requests. Please try again later.");
+
         } else {
+
             showMessage("Unable to send reset email. Please try again.");
+
         }
 
     } finally {
+
         forgotPassword.disabled = false;
         forgotPassword.textContent = "Forgot Password?";
+
     }
+
 });
