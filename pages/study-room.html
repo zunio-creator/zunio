@@ -1,0 +1,559 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101014">
+  <title>Study Room | Zunio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/study-room.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <!-- HEADER -->
+    <header class="topbar">
+
+      <div class="product-name">
+        <i class="fa-solid fa-graduation-cap"></i>
+        Study Room
+      </div>
+
+      <div class="topbar-right">
+
+        <!-- THEME MOOD -->
+        <div class="theme-picker">
+          <i class="fa-solid fa-palette"></i>
+
+          <select id="themeMood" aria-label="Choose theme mood">
+            <option value="midnight">Dark Midnight</option>
+            <option value="ocean">Ocean Blue</option>
+            <option value="purple">Purple Dream</option>
+            <option value="emerald">Emerald Green</option>
+            <option value="sunset">Sunset Orange</option>
+            <option value="light">Light Minimal</option>
+          </select>
+        </div>
+
+        <span class="secure-label">
+          <i class="fa-solid fa-shield-halved"></i>
+          Learning together
+        </span>
+
+        <div class="avatar avatar-you" title="Your profile">Y</div>
+
+      </div>
+    </header>
+
+
+    <main>
+
+      <!-- =================================
+           HOME / ROOM LOBBY
+      ================================== -->
+
+      <section class="lobby-view" id="lobbyView">
+
+        <div class="hero-copy">
+
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            ZUNIO COMMUNITY SPACE
+          </div>
+
+          <h1>
+            Learn better,<br>
+            <span>together.</span>
+          </h1>
+
+          <p class="hero-description">
+            Create a room, invite your friends, and study together face-to-face.
+          </p>
+
+        </div>
+
+
+        <!-- ROOM ACTIONS -->
+
+        <div class="room-actions">
+
+          <!-- CREATE ROOM -->
+
+          <article class="action-card create-card">
+
+            <div class="card-icon orange-icon">
+              <i class="fa-solid fa-plus"></i>
+            </div>
+
+            <div class="card-copy">
+              <h2>Create a room</h2>
+              <p>Start a new study session and invite others to join.</p>
+            </div>
+
+            <!-- LOCK MODE -->
+
+            <div class="create-security">
+
+              <label class="lock-option">
+
+                <input type="checkbox" id="createLockToggle">
+
+                <span class="switch-ui"></span>
+
+                <span>
+                  <strong>Lock meeting</strong>
+                  <small>Password required to join</small>
+                </span>
+
+              </label>
+
+              <div class="create-password hidden" id="createPasswordWrap">
+
+                <label for="createRoomPassword">Room Password</label>
+
+                <input
+                  id="createRoomPassword"
+                  type="password"
+                  placeholder="Set a room password"
+                  minlength="4"
+                  maxlength="32"
+                  autocomplete="new-password"
+                >
+
+              </div>
+
+            </div>
+
+            <button class="primary-btn" id="createRoomBtn">
+              <i class="fa-solid fa-plus"></i>
+              Create Room
+            </button>
+
+          </article>
+
+
+          <!-- JOIN ROOM -->
+
+          <article class="action-card join-card">
+
+            <div class="card-icon purple-icon">
+              <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            </div>
+
+            <div class="card-copy">
+              <h2>Join a room</h2>
+              <p>Already have a room code? Enter it below.</p>
+            </div>
+
+            <form class="join-form" id="joinRoomForm">
+
+              <label class="sr-only" for="roomCodeInput">
+                Room ID
+              </label>
+
+              <input
+                id="roomCodeInput"
+                type="text"
+                placeholder="Enter Room ID"
+                autocomplete="off"
+                maxlength="12"
+              >
+
+              <button class="secondary-btn" type="submit">
+                Join
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+
+              <div class="join-password hidden" id="joinPasswordWrap">
+
+                <label for="joinRoomPassword">Room Password</label>
+
+                <input
+                  id="joinRoomPassword"
+                  type="password"
+                  placeholder="Enter room password"
+                  autocomplete="current-password"
+                >
+
+              </div>
+
+            </form>
+
+            <p class="form-message" id="joinMessage" aria-live="polite"></p>
+
+          </article>
+
+        </div>
+
+
+        <!-- FEATURES -->
+
+        <div class="lobby-info">
+
+          <div class="info-heading">
+
+            <div>
+              <span class="section-kicker">YOUR STUDY SPACE</span>
+              <h2>Made for focused learning</h2>
+            </div>
+
+            <span class="capacity-pill">
+              <i class="fa-solid fa-users"></i>
+              Up to 30 people
+            </span>
+
+          </div>
+
+
+          <div class="feature-grid">
+
+            <div class="feature-item">
+              <span class="feature-icon">
+                <i class="fa-solid fa-video"></i>
+              </span>
+
+              <div>
+                <strong>Face to face</strong>
+                <small>Meet your study partners</small>
+              </div>
+            </div>
+
+
+            <div class="feature-item">
+              <span class="feature-icon">
+                <i class="fa-solid fa-display"></i>
+              </span>
+
+              <div>
+                <strong>Share your screen</strong>
+                <small>Explain lessons visually</small>
+              </div>
+            </div>
+
+
+            <div class="feature-item">
+              <span class="feature-icon">
+                <i class="fa-solid fa-microphone"></i>
+              </span>
+
+              <div>
+                <strong>Clear audio</strong>
+                <small>Talk and learn together</small>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <footer class="lobby-footer">
+          <span>© 2026 Zunio</span>
+          <span>Study • Share • Grow</span>
+        </footer>
+
+      </section>
+
+
+
+      <!-- =================================
+           MEETING INTERFACE
+      ================================== -->
+
+      <section class="meeting-view hidden" id="meetingView">
+
+
+        <!-- MEETING HEADER -->
+
+        <div class="meeting-header">
+
+          <div class="meeting-title-wrap">
+
+            <button
+              class="icon-btn back-btn"
+              id="backToLobbyBtn"
+              aria-label="Back to lobby"
+            >
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+
+            <div>
+
+              <div class="meeting-name" id="meetingRoomName">
+                Study Room
+              </div>
+
+              <div class="meeting-meta">
+
+                <span class="live-dot"></span>
+
+                <span id="meetingRoomCode">ROOM CODE</span>
+
+                <span class="meta-separator">•</span>
+
+                <span id="participantCount">1 participant</span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="meeting-header-actions">
+
+            <button class="copy-room-btn" id="copyRoomBtn">
+              <i class="fa-regular fa-copy"></i>
+              Copy Room ID
+            </button>
+
+            <span class="host-badge" id="hostBadge">
+              <i class="fa-solid fa-crown"></i>
+              Host
+            </span>
+
+            <button
+              class="lock-meeting-btn hidden"
+              id="meetingLockBtn"
+              type="button"
+            >
+              <i class="fa-solid fa-lock-open"></i>
+              Lock meeting
+            </button>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- VIDEO STAGE -->
+
+        <div class="meeting-stage">
+
+          <div class="video-grid" id="videoGrid">
+
+            <!-- SELF VIDEO -->
+
+            <div class="video-tile self-tile">
+
+              <div class="video-placeholder self-placeholder">
+
+                <span class="big-avatar">Y</span>
+
+                <span class="video-status">
+                  <i class="fa-solid fa-microphone"></i>
+                </span>
+
+              </div>
+
+              <div class="tile-caption">
+                <span>You</span>
+
+                <span class="tile-mic">
+                  <i class="fa-solid fa-microphone"></i>
+                </span>
+              </div>
+
+            </div>
+
+
+            <!-- INVITE -->
+
+            <div class="video-tile invite-tile">
+
+              <div class="invite-content">
+
+                <span class="invite-icon">
+                  <i class="fa-solid fa-user-plus"></i>
+                </span>
+
+                <strong>Invite your study partners</strong>
+
+                <small>Share the Room ID to get started.</small>
+
+                <button id="inviteCopyBtn">
+                  Copy Room ID
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- MEETING BOTTOM -->
+
+        <div class="meeting-bottom">
+
+          <div class="meeting-bottom-left">
+
+            <span class="bottom-status">
+              <span class="live-dot"></span>
+              Room is ready
+            </span>
+
+          </div>
+
+
+          <!-- MEETING CONTROLS -->
+
+          <div class="meeting-controls">
+
+            <button
+              class="control-btn active"
+              id="micBtn"
+              aria-label="Toggle microphone"
+            >
+              <span class="control-icon">
+                <i class="fa-solid fa-microphone"></i>
+              </span>
+              <small>Mic</small>
+            </button>
+
+
+            <button
+              class="control-btn active"
+              id="cameraBtn"
+              aria-label="Toggle camera"
+            >
+              <span class="control-icon">
+                <i class="fa-solid fa-video"></i>
+              </span>
+              <small>Camera</small>
+            </button>
+
+
+            <button
+              class="control-btn"
+              id="screenBtn"
+              aria-label="Share screen"
+            >
+              <span class="control-icon">
+                <i class="fa-solid fa-display"></i>
+              </span>
+              <small>Share</small>
+            </button>
+
+
+            <button
+              class="control-btn"
+              id="participantsBtn"
+              aria-label="Show participants"
+            >
+              <span class="control-icon">
+                <i class="fa-solid fa-users"></i>
+              </span>
+              <small>People</small>
+            </button>
+
+
+            <button
+              class="control-btn leave-control"
+              id="leaveBtn"
+              aria-label="Leave meeting"
+            >
+              <span class="control-icon">
+                <i class="fa-solid fa-phone-slash"></i>
+              </span>
+              <small>Leave</small>
+            </button>
+
+          </div>
+
+
+          <div class="meeting-bottom-right">
+
+            <span class="encrypted-label" id="roomPrivacyLabel">
+              <i class="fa-solid fa-lock-open"></i>
+              Public room
+            </span>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- PARTICIPANTS PANEL -->
+
+        <aside class="participants-panel hidden" id="participantsPanel">
+
+          <div class="panel-heading">
+
+            <div>
+              <h3>Participants</h3>
+              <p id="panelParticipantCount">1 person in this room</p>
+            </div>
+
+            <button
+              class="icon-btn"
+              id="closeParticipantsBtn"
+              aria-label="Close participants"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+
+          </div>
+
+
+          <div class="participant-list" id="participantList">
+
+            <div class="participant-row">
+
+              <span class="mini-avatar">Y</span>
+
+              <span class="participant-name">You</span>
+
+              <span class="you-label">You</span>
+
+              <i class="fa-solid fa-crown participant-crown"></i>
+
+            </div>
+
+          </div>
+
+
+          <div class="panel-note">
+            Chat is not available in Study Room.
+          </div>
+
+        </aside>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+
+  <!-- TOAST MESSAGE -->
+
+  <div
+    class="toast"
+    id="toast"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+
+
+  <!-- STUDY ROOM SCRIPT -->
+
+  <script type="module" src="../JS/study-room.js"></script>
+
+</body>
+</html>
