@@ -1,7 +1,8 @@
 
 /* =========================================
-   ZUNIO — COMMUNITY
-   Firebase + Like + Save + Follow + Comments
+   ZUNIO COMMUNITY
+   Firebase + Like + Save + Follow
+   Comments + Notifications + Profile Avatar
 ========================================= */
 
 import { auth } from "./firebase-config.js";
@@ -11,6 +12,7 @@ import {
     collection,
     query,
     orderBy,
+    limit,
     onSnapshot,
     updateDoc,
     doc,
@@ -29,27 +31,58 @@ import {
 
 const db = getFirestore(auth.app);
 
-// DOM
+
+/* =========================================
+   DOM ELEMENTS
+========================================= */
+
 const notesFeed = document.getElementById("notesFeed");
 const searchInput = document.getElementById("searchInput");
-const sortSelect = document.getElementById("sortSelect");
+const searchToggle = document.getElementById("searchToggle");
+const communitySearch = document.getElementById("communitySearch");
+const searchClear = document.getElementById("searchClear");
+
 const feedMessage = document.getElementById("feedMessage");
 const emptyState = document.getElementById("emptyState");
+
 const headerAvatar = document.getElementById("headerAvatar");
+const headerAvatarImage = document.getElementById("headerAvatarImage");
+const headerAvatarFallback = document.getElementById("headerAvatarFallback");
+
+const desktopMenuBtn = document.getElementById("desktopMenuBtn");
+const desktopDropdown = document.getElementById("desktopDropdown");
+
+const notificationBtn = document.getElementById("notificationBtn");
+const notificationBadge = document.getElementById("notificationBadge");
+const notificationDropdown = document.getElementById("notificationDropdown");
+const notificationList = document.getElementById("notificationList");
+const notificationClose = document.getElementById("notificationClose");
+
+
+/* =========================================
+   GLOBAL STATE
+========================================= */
 
 let allNotes = [];
+
 let currentUser = null;
 let currentDisplayName = "Zunio Learner";
+let currentPhotoURL = "";
+
 let followingIds = new Set();
+
+let profileUnsubscribe = null;
+let notesUnsubscribe = null;
+let notificationUnsubscribe = null;
 
 const openedComments = new Set();
 const commentListeners = new Map();
 const commentsCache = new Map();
 
 
-// =========================================
-// SAVED NOTES
-// =========================================
+/* =========================================
+   SAVED NOTES
+========================================= */
 
 function getSavedKey() {
     return currentUser
@@ -57,8 +90,10 @@ function getSavedKey() {
         : null;
 }
 
+
 function getSavedNotes() {
     const key = getSavedKey();
+
     if (!key) return [];
 
     try {
@@ -69,8 +104,14 @@ function getSavedNotes() {
         if (!Array.isArray(saved)) return [];
 
         return saved
-            .map(item => typeof item === "string" ? item : item?.id)
-            .filter(id => typeof id === "string" && id.length > 0);
+            .map(item =>
+                typeof item === "string"
+                    ? item
+                    : item?.id
+            )
+            .filter(id =>
+                typeof id === "string" && id.length > 0
+            );
 
     } catch (error) {
         console.error("Saved notes error:", error);
@@ -78,8 +119,10 @@ function getSavedNotes() {
     }
 }
 
+
 function saveSavedNotes(ids) {
     const key = getSavedKey();
+
     if (!key) return;
 
     localStorage.setItem(
@@ -88,14 +131,15 @@ function saveSavedNotes(ids) {
     );
 }
 
+
 function isSaved(noteId) {
     return getSavedNotes().includes(noteId);
 }
 
 
-// =========================================
-// HELPERS
-// =========================================
+/* =========================================
+   HELPERS
+========================================= */
 
 function escapeHTML(value = "") {
     return String(value).replace(/[&<>"']/g, char => ({
@@ -107,10 +151,38 @@ function escapeHTML(value = "") {
     })[char]);
 }
 
+
+function safeURL(value = "") {
+    const url = String(value).trim();
+
+    if (!url) return "";
+
+    try {
+        const parsed = new URL(url);
+
+        if (
+            parsed.protocol === "https:" ||
+            parsed.protocol === "http:"
+        ) {
+            return escapeHTML(url);
+        }
+
+    } catch {
+        return "";
+    }
+
+    return "";
+}
+
+
 function getInitial(name = "") {
     const cleanName = String(name).trim();
-    return cleanName ? cleanName.charAt(0).toUpperCase() : "Z";
+
+    return cleanName
+        ? cleanName.charAt(0).toUpperCase()
+        : "Z";
 }
+
 
 function formatDate(timestamp) {
     if (!timestamp?.toDate) return "Recently";
@@ -124,6 +196,7 @@ function formatDate(timestamp) {
         }
     );
 }
+
 
 function formatCommentDate(timestamp) {
     if (!timestamp?.toDate) return "Just now";
@@ -140,67 +213,98 @@ function formatCommentDate(timestamp) {
 }
 
 
-// =========================================
-// HEADER PROFILE INITIAL
-// =========================================
+function formatNotificationDate(timestamp) {
+    if (!timestamp?.toDate) return "Just now";
+
+    const date = timestamp.toDate();
+    const now = new Date();
+
+    const difference = Math.floor(
+        (now - date) / 1000
+    );
+
+    if (difference < 60) return "Just now";
+
+    if (difference < 3600) {
+        return `${Math.floor(difference / 60)}m ago`;
+    }
+
+    if (difference < 86400) {
+        return `${Math.floor(difference / 3600)}h ago`;
+    }
+
+    if (difference < 604800) {
+        return `${Math.floor(difference / 86400)}d ago`;
+    }
+
+    return date.toLocaleDateString(
+        undefined,
+        {
+            month: "short",
+            day: "numeric"
+        }
+    );
+}
+
+
+function getProfilePhoto(profile = {}) {
+    return (
+        profile.photoURL ||
+        profile.photoUrl ||
+        profile.profileImage ||
+        profile.avatarURL ||
+        profile.avatarUrl ||
+        currentUser?.photoURL ||
+        ""
+    );
+}
+
+
+/* =========================================
+   HEADER PROFILE AVATAR
+========================================= */
 
 function updateHeaderAvatar() {
     if (!headerAvatar) return;
 
-    headerAvatar.textContent = currentUser
-        ? getInitial(currentDisplayName)
-        : "?";
-
     headerAvatar.title = currentUser
         ? currentDisplayName
         : "My Profile";
+
+    const photoURL = safeURL(currentPhotoURL);
+
+    if (photoURL) {
+        headerAvatarImage.src = photoURL;
+        headerAvatarImage.hidden = false;
+
+        headerAvatarFallback.hidden = true;
+
+        headerAvatarImage.onerror = () => {
+            headerAvatarImage.hidden = true;
+            headerAvatarFallback.hidden = false;
+            headerAvatarFallback.textContent =
+                getInitial(currentDisplayName);
+        };
+
+    } else {
+        headerAvatarImage.removeAttribute("src");
+        headerAvatarImage.hidden = true;
+
+        headerAvatarFallback.hidden = false;
+        headerAvatarFallback.textContent =
+            currentUser
+                ? getInitial(currentDisplayName)
+                : "?";
+    }
 }
 
 
-// =========================================
-// DESKTOP MENU
-// =========================================
-
-const desktopMenuBtn = document.getElementById("desktopMenuBtn");
-const desktopDropdown = document.getElementById("desktopDropdown");
-
-desktopMenuBtn?.addEventListener("click", event => {
-    event.stopPropagation();
-
-    const willOpen = desktopDropdown.hidden;
-
-    desktopDropdown.hidden = !willOpen;
-
-    desktopMenuBtn.setAttribute(
-        "aria-expanded",
-        String(willOpen)
-    );
-});
-
-document.addEventListener("click", event => {
-    if (
-        desktopDropdown &&
-        !desktopDropdown.hidden &&
-        !event.target.closest(".desktop-menu-wrap")
-    ) {
-        desktopDropdown.hidden = true;
-        desktopMenuBtn?.setAttribute("aria-expanded", "false");
-    }
-});
-
-document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && desktopDropdown) {
-        desktopDropdown.hidden = true;
-        desktopMenuBtn?.setAttribute("aria-expanded", "false");
-    }
-});
-
-
-// =========================================
-// ICONS
-// =========================================
+/* =========================================
+   ICONS
+========================================= */
 
 const icons = {
+
     bookmark: `
         <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1Z"/>
@@ -229,9 +333,348 @@ const icons = {
 };
 
 
-// =========================================
-// FOLLOW STATUS
-// =========================================
+/* =========================================
+   NOTIFICATION SYSTEM
+   notifications/{userId}/items
+========================================= */
+
+async function createNotification({
+    recipientId,
+    type,
+    message,
+    noteId = ""
+}) {
+    if (!currentUser || !recipientId) return;
+
+    if (recipientId === currentUser.uid) return;
+
+    try {
+        await addDoc(
+            collection(
+                db,
+                "notifications",
+                recipientId,
+                "items"
+            ),
+            {
+                type,
+                message,
+
+                actorId: currentUser.uid,
+                actorName: currentDisplayName,
+                actorPhoto: currentPhotoURL || "",
+
+                noteId,
+
+                read: false,
+                createdAt: serverTimestamp()
+            }
+        );
+
+    } catch (error) {
+        console.error("Notification creation error:", error);
+    }
+}
+
+
+function renderNotifications(snapshot) {
+    if (!notificationList) return;
+
+    const notifications = snapshot.docs.map(item => ({
+        id: item.id,
+        ...item.data()
+    }));
+
+    const unreadCount = notifications.filter(
+        item => item.read !== true
+    ).length;
+
+    if (notificationBadge) {
+        notificationBadge.hidden = unreadCount === 0;
+
+        notificationBadge.textContent =
+            unreadCount > 99
+                ? "99+"
+                : String(unreadCount);
+    }
+
+    if (!notifications.length) {
+        notificationList.innerHTML = `
+            <div class="notification-empty">
+                No notifications yet.
+            </div>
+        `;
+
+        return;
+    }
+
+    notificationList.innerHTML = notifications.map(item => {
+        const actorName = escapeHTML(
+            item.actorName || "Zunio learner"
+        );
+
+        const message = escapeHTML(
+            item.message || "interacted with you."
+        );
+
+        const photoURL = safeURL(item.actorPhoto || "");
+
+        const avatar = photoURL
+            ? `
+                <img
+                    src="${photoURL}"
+                    alt=""
+                    loading="lazy"
+                >
+            `
+            : escapeHTML(getInitial(item.actorName || "Z"));
+
+        const unreadClass = item.read === true
+            ? ""
+            : "unread";
+
+        return `
+            <div
+                class="notification-item ${unreadClass}"
+                data-notification-id="${escapeHTML(item.id)}"
+                data-note-id="${escapeHTML(item.noteId || "")}"
+            >
+
+                <div class="notification-avatar">
+                    ${avatar}
+                </div>
+
+                <div class="notification-content">
+                    <p>
+                        <strong>${actorName}</strong>
+                        ${message}
+                    </p>
+
+                    <small>
+                        ${escapeHTML(formatNotificationDate(item.createdAt))}
+                    </small>
+                </div>
+
+            </div>
+        `;
+    }).join("");
+}
+
+
+function loadNotifications() {
+    if (!currentUser || !notificationList) return;
+
+    if (notificationUnsubscribe) {
+        notificationUnsubscribe();
+        notificationUnsubscribe = null;
+    }
+
+    const notificationsQuery = query(
+        collection(
+            db,
+            "notifications",
+            currentUser.uid,
+            "items"
+        ),
+        orderBy("createdAt", "desc"),
+        limit(40)
+    );
+
+    notificationUnsubscribe = onSnapshot(
+        notificationsQuery,
+
+        snapshot => {
+            renderNotifications(snapshot);
+        },
+
+        error => {
+            console.error("Notification loading error:", error);
+
+            notificationList.innerHTML = `
+                <div class="notification-empty">
+                    Could not load notifications.
+                </div>
+            `;
+        }
+    );
+}
+
+
+async function markNotificationAsRead(notificationId) {
+    if (!currentUser || !notificationId) return;
+
+    try {
+        await updateDoc(
+            doc(
+                db,
+                "notifications",
+                currentUser.uid,
+                "items",
+                notificationId
+            ),
+            {
+                read: true
+            }
+        );
+
+    } catch (error) {
+        console.error("Mark notification read error:", error);
+    }
+}
+
+
+function closeNotifications() {
+    if (!notificationDropdown || !notificationBtn) return;
+
+    notificationDropdown.hidden = true;
+
+    notificationBtn.classList.remove("active");
+
+    notificationBtn.setAttribute(
+        "aria-expanded",
+        "false"
+    );
+}
+
+
+function toggleNotifications() {
+    if (!notificationDropdown || !notificationBtn) return;
+
+    const opening = notificationDropdown.hidden;
+
+    notificationDropdown.hidden = !opening;
+
+    notificationBtn.classList.toggle("active", opening);
+
+    notificationBtn.setAttribute(
+        "aria-expanded",
+        String(opening)
+    );
+
+    if (opening) {
+        closeDesktopMenu();
+    }
+}
+
+
+notificationBtn?.addEventListener(
+    "click",
+    event => {
+        event.stopPropagation();
+        toggleNotifications();
+    }
+);
+
+
+notificationClose?.addEventListener(
+    "click",
+    closeNotifications
+);
+
+
+notificationDropdown?.addEventListener(
+    "click",
+    async event => {
+        const item = event.target.closest(
+            ".notification-item"
+        );
+
+        if (!item) return;
+
+        const notificationId = item.dataset.notificationId;
+        const noteId = item.dataset.noteId;
+
+        await markNotificationAsRead(notificationId);
+
+        closeNotifications();
+
+        if (noteId) {
+            const target = document.getElementById(
+                `note-${CSS.escape(noteId)}`
+            );
+
+            target?.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        }
+    }
+);
+
+
+/* =========================================
+   DESKTOP MENU
+========================================= */
+
+function closeDesktopMenu() {
+    if (!desktopDropdown || !desktopMenuBtn) return;
+
+    desktopDropdown.hidden = true;
+
+    desktopMenuBtn.classList.remove("active");
+
+    desktopMenuBtn.setAttribute(
+        "aria-expanded",
+        "false"
+    );
+}
+
+
+desktopMenuBtn?.addEventListener("click", event => {
+    event.stopPropagation();
+
+    const opening = desktopDropdown.hidden;
+
+    desktopDropdown.hidden = !opening;
+
+    desktopMenuBtn.classList.toggle("active", opening);
+
+    desktopMenuBtn.setAttribute(
+        "aria-expanded",
+        String(opening)
+    );
+
+    if (opening) {
+        closeNotifications();
+    }
+});
+
+
+document.addEventListener("click", event => {
+
+    if (
+        desktopDropdown &&
+        !desktopDropdown.hidden &&
+        !event.target.closest(".desktop-menu-wrap")
+    ) {
+        closeDesktopMenu();
+    }
+
+    if (
+        notificationDropdown &&
+        !notificationDropdown.hidden &&
+        !event.target.closest(".notification-wrap")
+    ) {
+        closeNotifications();
+    }
+});
+
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeDesktopMenu();
+        closeNotifications();
+
+        if (communitySearch && !communitySearch.hidden) {
+            closeSearch();
+        }
+    }
+});
+
+
+/* =========================================
+   FOLLOW STATUS
+========================================= */
 
 function isFollowing(authorId) {
     return Boolean(
@@ -240,6 +683,7 @@ function isFollowing(authorId) {
     );
 }
 
+
 async function followUser(authorId, button) {
     if (!currentUser) {
         alert("Please log in to follow this user.");
@@ -247,6 +691,7 @@ async function followUser(authorId, button) {
     }
 
     if (!authorId || authorId === currentUser.uid) return;
+
     if (isFollowing(authorId)) return;
 
     button.disabled = true;
@@ -258,7 +703,6 @@ async function followUser(authorId, button) {
             currentUser.uid
         );
 
-        // Create the profile document if it does not exist.
         await setDoc(
             profileRef,
             {
@@ -269,10 +713,18 @@ async function followUser(authorId, button) {
         );
 
         followingIds.add(authorId);
+
+        await createNotification({
+            recipientId: authorId,
+            type: "follow",
+            message: "started following you."
+        });
+
         renderNotes();
 
     } catch (error) {
         console.error("Follow error:", error);
+
         alert("Could not follow this user. Please try again.");
 
     } finally {
@@ -281,9 +733,9 @@ async function followUser(authorId, button) {
 }
 
 
-// =========================================
-// COMMENTS RENDER
-// =========================================
+/* =========================================
+   COMMENTS RENDER
+========================================= */
 
 function renderComments(noteId) {
     const panel = notesFeed?.querySelector(
@@ -293,6 +745,7 @@ function renderComments(noteId) {
     if (!panel) return;
 
     const list = panel.querySelector(".comments-list");
+
     if (!list) return;
 
     const comments = commentsCache.get(noteId) || [];
@@ -303,19 +756,35 @@ function renderComments(noteId) {
                 No comments yet. Be the first to comment.
             </p>
         `;
+
         return;
     }
 
     list.innerHTML = comments.map(comment => {
         const authorName = comment.authorName || "Zunio learner";
+        const photoURL = safeURL(
+            comment.authorPhoto || ""
+        );
+
+        const avatar = photoURL
+            ? `
+                <img
+                    src="${photoURL}"
+                    alt=""
+                    loading="lazy"
+                >
+            `
+            : escapeHTML(getInitial(authorName));
 
         return `
             <div class="comment-item">
+
                 <div class="comment-avatar">
-                    ${escapeHTML(getInitial(authorName))}
+                    ${avatar}
                 </div>
 
                 <div class="comment-body">
+
                     <strong class="comment-author">
                         ${escapeHTML(authorName)}
                     </strong>
@@ -327,16 +796,18 @@ function renderComments(noteId) {
                     <small class="comment-date">
                         ${escapeHTML(formatCommentDate(comment.createdAt))}
                     </small>
+
                 </div>
+
             </div>
         `;
     }).join("");
 }
 
 
-// =========================================
-// COMMENT LISTENERS
-// =========================================
+/* =========================================
+   COMMENT LISTENERS
+========================================= */
 
 function stopCommentListener(noteId) {
     const unsubscribe = commentListeners.get(noteId);
@@ -346,6 +817,7 @@ function stopCommentListener(noteId) {
         commentListeners.delete(noteId);
     }
 }
+
 
 function startCommentListener(noteId) {
     if (commentListeners.has(noteId)) return;
@@ -365,6 +837,7 @@ function startCommentListener(noteId) {
             }));
 
             commentsCache.set(noteId, comments);
+
             renderComments(noteId);
         },
 
@@ -390,6 +863,7 @@ function startCommentListener(noteId) {
     commentListeners.set(noteId, unsubscribe);
 }
 
+
 function syncCommentListeners() {
     for (const noteId of commentListeners.keys()) {
         if (!openedComments.has(noteId)) {
@@ -403,9 +877,9 @@ function syncCommentListeners() {
 }
 
 
-// =========================================
-// COMMENT PANEL
-// =========================================
+/* =========================================
+   COMMENT PANEL
+========================================= */
 
 function renderCommentPanel(note) {
     if (!openedComments.has(note.id)) return "";
@@ -415,12 +889,15 @@ function renderCommentPanel(note) {
             class="comments-panel"
             data-comments-id="${escapeHTML(note.id)}"
         >
+
             <h4 class="comments-heading">
                 Comments
             </h4>
 
             <div class="comments-list">
-                <p class="no-comments">Loading comments...</p>
+                <p class="no-comments">
+                    Loading comments...
+                </p>
             </div>
 
             ${
@@ -430,6 +907,7 @@ function renderCommentPanel(note) {
                             class="comment-form"
                             data-comment-form="${escapeHTML(note.id)}"
                         >
+
                             <input
                                 type="text"
                                 class="comment-input"
@@ -447,6 +925,7 @@ function renderCommentPanel(note) {
                             >
                                 ${icons.send}
                             </button>
+
                         </form>
                     `
                     : `
@@ -455,14 +934,15 @@ function renderCommentPanel(note) {
                         </p>
                     `
             }
+
         </div>
     `;
 }
 
 
-// =========================================
-// RENDER POST
-// =========================================
+/* =========================================
+   RENDER POST
+========================================= */
 
 function renderNote(note) {
     const likedBy = Array.isArray(note.likedBy)
@@ -476,17 +956,37 @@ function renderNote(note) {
     const saved = isSaved(note.id);
 
     const authorName = note.authorName || "Zunio learner";
+
     const author = escapeHTML(authorName);
 
     const title = escapeHTML(note.title || "");
     const content = escapeHTML(note.content || "");
+
     const date = formatDate(note.createdAt);
 
     const isOwnPost = Boolean(
-        currentUser && note.authorId === currentUser.uid
+        currentUser &&
+        note.authorId === currentUser.uid
     );
 
     const alreadyFollowing = isFollowing(note.authorId);
+
+    const authorPhoto = safeURL(
+        note.authorPhoto ||
+        note.authorPhotoURL ||
+        note.photoURL ||
+        ""
+    );
+
+    const avatar = authorPhoto
+        ? `
+            <img
+                src="${authorPhoto}"
+                alt="${author}"
+                loading="lazy"
+            >
+        `
+        : escapeHTML(getInitial(authorName));
 
     let followButton = "";
 
@@ -503,42 +1003,64 @@ function renderNote(note) {
         `;
     }
 
+
+    /* ATTACHMENT */
+
     let attachment = "";
 
-    // IMAGE
-    if (note.fileUrl && note.fileType === "image") {
+    const fileURL = safeURL(note.fileUrl || "");
+
+    if (
+        fileURL &&
+        (
+            note.fileType === "image" ||
+            String(note.fileType || "").startsWith("image/")
+        )
+    ) {
         attachment = `
             <img
                 class="post-image"
-                src="${escapeHTML(note.fileUrl)}"
+                src="${fileURL}"
                 alt="Study attachment"
                 loading="lazy"
             >
         `;
     }
 
-    // PDF
-    else if (note.fileUrl && note.fileType === "pdf") {
+    else if (
+        fileURL &&
+        (
+            note.fileType === "pdf" ||
+            String(note.fileType || "").includes("pdf")
+        )
+    ) {
         attachment = `
             <div class="pdf-card">
-                <div class="pdf-icon">PDF</div>
+
+                <div class="pdf-icon">
+                    PDF
+                </div>
 
                 <div class="pdf-info">
+
                     <strong>
                         ${escapeHTML(note.fileName || "Study document")}
                     </strong>
 
                     <a
-                        href="${escapeHTML(note.fileUrl)}"
+                        href="${fileURL}"
                         target="_blank"
                         rel="noopener noreferrer"
                     >
                         Open PDF ↗
                     </a>
+
                 </div>
+
             </div>
         `;
     }
+
 
     const comments = commentsCache.get(note.id) || [];
     const commentCount = comments.length;
@@ -553,12 +1075,17 @@ function renderNote(note) {
             <div class="post-header">
 
                 <div class="post-avatar">
-                    ${escapeHTML(getInitial(authorName))}
+                    ${avatar}
                 </div>
 
                 <div class="post-author">
+
                     <strong>${author}</strong>
-                    <small>${escapeHTML(date)}</small>
+
+                    <small>
+                        ${escapeHTML(date)}
+                    </small>
+
                 </div>
 
                 ${followButton}
@@ -576,19 +1103,25 @@ function renderNote(note) {
 
             </div>
 
+
             <div class="post-content">
 
-                ${title ? `
-                    <h3 class="post-title">${title}</h3>
-                ` : ""}
+                ${
+                    title
+                        ? `<h3 class="post-title">${title}</h3>`
+                        : ""
+                }
 
-                ${content ? `
-                    <p class="post-text">${content}</p>
-                ` : ""}
+                ${
+                    content
+                        ? `<p class="post-text">${content}</p>`
+                        : ""
+                }
 
                 ${attachment}
 
             </div>
+
 
             <div class="note-actions">
 
@@ -599,11 +1132,15 @@ function renderNote(note) {
                     class="${isLiked ? "active" : ""}"
                     aria-pressed="${isLiked}"
                 >
+
                     ${icons.like}
+
                     <span>
                         Like${likedBy.length ? ` (${likedBy.length})` : ""}
                     </span>
+
                 </button>
+
 
                 <button
                     type="button"
@@ -612,13 +1149,17 @@ function renderNote(note) {
                     class="${openedComments.has(note.id) ? "active" : ""}"
                     aria-expanded="${openedComments.has(note.id)}"
                 >
+
                     ${icons.advise}
+
                     <span>
                         Advise${commentCount ? ` (${commentCount})` : ""}
                     </span>
+
                 </button>
 
             </div>
+
 
             ${renderCommentPanel(note)}
 
@@ -627,9 +1168,9 @@ function renderNote(note) {
 }
 
 
-// =========================================
-// RENDER FEED
-// =========================================
+/* =========================================
+   SEARCH + RENDER FEED
+========================================= */
 
 function renderNotes() {
     if (!notesFeed) return;
@@ -638,37 +1179,39 @@ function renderNotes() {
         searchInput?.value || ""
     ).trim().toLowerCase();
 
-    const sortOrder = sortSelect?.value || "newest";
+
+    /*
+       Search:
+       - User ID
+       - Note title
+       - Note content
+       - Author name
+       - File name
+    */
 
     const filtered = allNotes.filter(note => {
+
         const searchableText = [
+            note.authorId,
             note.title,
             note.content,
             note.authorName,
             note.fileName
-        ].join(" ").toLowerCase();
+        ]
+        .join(" ")
+        .toLowerCase();
 
         return searchableText.includes(searchTerm);
     });
 
-    filtered.sort((a, b) => {
-        const timeA = a.createdAt?.toMillis?.() || 0;
-        const timeB = b.createdAt?.toMillis?.() || 0;
 
-        return sortOrder === "oldest"
-            ? timeA - timeB
-            : timeB - timeA;
-    });
+    // Firestore query already loads newest first.
+    // No sort selector is needed.
 
     notesFeed.innerHTML = filtered
         .map(renderNote)
         .join("");
 
-    if (feedMessage) {
-        feedMessage.textContent = filtered.length
-            ? `${filtered.length} post${filtered.length === 1 ? "" : "s"}`
-            : "";
-    }
 
     if (emptyState) {
         emptyState.hidden = filtered.length !== 0;
@@ -678,20 +1221,98 @@ function renderNotes() {
 }
 
 
-// =========================================
-// SEARCH + SORT
-// =========================================
+searchInput?.addEventListener("input", () => {
+    renderNotes();
 
-searchInput?.addEventListener("input", renderNotes);
-sortSelect?.addEventListener("change", renderNotes);
+    if (searchClear) {
+        searchClear.hidden = !searchInput.value;
+    }
+});
 
 
-// =========================================
-// COMMENT SUBMIT
-// =========================================
+searchClear?.addEventListener("click", () => {
+    if (!searchInput) return;
+
+    searchInput.value = "";
+
+    searchClear.hidden = true;
+
+    renderNotes();
+
+    searchInput.focus();
+});
+
+
+/* =========================================
+   SEARCH TOGGLE
+========================================= */
+
+function closeSearch() {
+    if (!communitySearch || !searchToggle) return;
+
+    communitySearch.hidden = true;
+
+    searchToggle.classList.remove("active");
+
+    searchToggle.setAttribute(
+        "aria-expanded",
+        "false"
+    );
+
+    if (searchInput) {
+        searchInput.blur();
+    }
+}
+
+
+searchToggle?.addEventListener("click", () => {
+    if (!communitySearch) return;
+
+    const opening = communitySearch.hidden;
+
+    communitySearch.hidden = !opening;
+
+    searchToggle.classList.toggle("active", opening);
+
+    searchToggle.setAttribute(
+        "aria-expanded",
+        String(opening)
+    );
+
+    if (opening) {
+        closeDesktopMenu();
+        closeNotifications();
+
+        searchInput?.focus();
+
+    } else {
+        if (searchInput) {
+            searchInput.value = "";
+        }
+
+        if (searchClear) {
+            searchClear.hidden = true;
+        }
+
+        renderNotes();
+    }
+});
+
+
+searchInput?.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeSearch();
+    }
+});
+
+
+/* =========================================
+   COMMENT SUBMIT
+========================================= */
 
 notesFeed?.addEventListener("submit", async event => {
     const form = event.target.closest(".comment-form");
+
     if (!form) return;
 
     event.preventDefault();
@@ -702,7 +1323,9 @@ notesFeed?.addEventListener("submit", async event => {
     }
 
     const noteId = form.dataset.commentForm;
+
     const input = form.querySelector(".comment-input");
+
     const submitButton = form.querySelector(".comment-submit");
 
     const text = input?.value.trim();
@@ -710,6 +1333,7 @@ notesFeed?.addEventListener("submit", async event => {
     if (!text) return;
 
     const note = allNotes.find(item => item.id === noteId);
+
     if (!note) return;
 
     submitButton.disabled = true;
@@ -720,15 +1344,24 @@ notesFeed?.addEventListener("submit", async event => {
             {
                 authorId: currentUser.uid,
                 authorName: currentDisplayName,
+                authorPhoto: currentPhotoURL || "",
                 text,
                 createdAt: serverTimestamp()
             }
         );
 
+        await createNotification({
+            recipientId: note.authorId,
+            type: "comment",
+            message: "commented on your note.",
+            noteId
+        });
+
         input.value = "";
 
     } catch (error) {
         console.error("Comment submit error:", error);
+
         alert("Could not post your comment. Please try again.");
 
     } finally {
@@ -738,31 +1371,39 @@ notesFeed?.addEventListener("submit", async event => {
 });
 
 
-// =========================================
-// POST ACTIONS
-// =========================================
+/* =========================================
+   POST ACTIONS
+========================================= */
 
 notesFeed?.addEventListener("click", async event => {
     const button = event.target.closest("button[data-action]");
+
     if (!button) return;
 
     const action = button.dataset.action;
     const id = button.dataset.id;
 
-    // FOLLOW
+
+    /* FOLLOW */
+
     if (action === "follow") {
         const authorId = button.dataset.authorId;
 
         if (!authorId) return;
 
         await followUser(authorId, button);
+
         return;
     }
 
+
     const note = allNotes.find(item => item.id === id);
+
     if (!note) return;
 
-    // SAVE / BOOKMARK
+
+    /* SAVE */
+
     if (action === "save") {
         if (!currentUser) {
             alert("Please log in to save posts.");
@@ -770,6 +1411,7 @@ notesFeed?.addEventListener("click", async event => {
         }
 
         const saved = getSavedNotes();
+
         const alreadySaved = saved.includes(id);
 
         const updated = alreadySaved
@@ -777,11 +1419,15 @@ notesFeed?.addEventListener("click", async event => {
             : [...saved, id];
 
         saveSavedNotes(updated);
+
         renderNotes();
+
         return;
     }
 
-    // LIKE
+
+    /* LIKE */
+
     if (action === "like") {
         if (!currentUser) {
             alert("Please log in to like posts.");
@@ -806,8 +1452,18 @@ notesFeed?.addEventListener("click", async event => {
                 }
             );
 
+            if (!alreadyLiked) {
+                await createNotification({
+                    recipientId: note.authorId,
+                    type: "like",
+                    message: "liked your note.",
+                    noteId: id
+                });
+            }
+
         } catch (error) {
             console.error("Like error:", error);
+
             alert("Could not update like. Please try again.");
 
         } finally {
@@ -817,11 +1473,14 @@ notesFeed?.addEventListener("click", async event => {
         return;
     }
 
-    // ADVISE / COMMENTS
+
+    /* ADVISE / COMMENTS */
+
     if (action === "advise") {
         if (openedComments.has(id)) {
             openedComments.delete(id);
             stopCommentListener(id);
+
         } else {
             openedComments.add(id);
         }
@@ -836,22 +1495,41 @@ notesFeed?.addEventListener("click", async event => {
             panel?.querySelector(".comment-input")?.focus();
         }
     }
+
 });
 
 
-// =========================================
-// AUTH STATE
-// =========================================
+/* =========================================
+   AUTH STATE
+========================================= */
 
 onAuthStateChanged(auth, async user => {
+
     currentUser = user;
+
     followingIds = new Set();
+
     currentDisplayName = "Zunio Learner";
+    currentPhotoURL = "";
+
+    // Stop old listeners
+    if (notificationUnsubscribe) {
+        notificationUnsubscribe();
+        notificationUnsubscribe = null;
+    }
+
+    if (profileUnsubscribe) {
+        profileUnsubscribe();
+        profileUnsubscribe = null;
+    }
 
     if (user) {
+
         const accountKey = getSavedKey();
 
-        // Migrate legacy saved notes
+
+        /* MIGRATE SAVED NOTES */
+
         if (localStorage.getItem(accountKey) === null) {
             try {
                 const old = JSON.parse(
@@ -860,7 +1538,9 @@ onAuthStateChanged(auth, async user => {
 
                 const ids = Array.isArray(old)
                     ? old.map(item =>
-                        typeof item === "string" ? item : item?.id
+                        typeof item === "string"
+                            ? item
+                            : item?.id
                     ).filter(id => typeof id === "string")
                     : [];
 
@@ -870,6 +1550,9 @@ onAuthStateChanged(auth, async user => {
                 saveSavedNotes([]);
             }
         }
+
+
+        /* LOAD PROFILE */
 
         try {
             const profileSnapshot = await getDoc(
@@ -886,6 +1569,8 @@ onAuthStateChanged(auth, async user => {
                     user.email?.split("@")[0] ||
                     "Zunio Learner";
 
+                currentPhotoURL = getProfilePhoto(profile);
+
                 followingIds = new Set(
                     Array.isArray(profile.following)
                         ? profile.following
@@ -897,6 +1582,8 @@ onAuthStateChanged(auth, async user => {
                     user.displayName ||
                     user.email?.split("@")[0] ||
                     "Zunio Learner";
+
+                currentPhotoURL = user.photoURL || "";
             }
 
         } catch (error) {
@@ -906,32 +1593,103 @@ onAuthStateChanged(auth, async user => {
                 user.displayName ||
                 user.email?.split("@")[0] ||
                 "Zunio Learner";
+
+            currentPhotoURL = user.photoURL || "";
         }
 
+
+        /*
+           Listen for profile changes.
+           Avatar updates when profile image changes.
+        */
+
+        profileUnsubscribe = onSnapshot(
+            doc(db, "userProfiles", user.uid),
+
+            snapshot => {
+                if (snapshot.exists()) {
+                    const profile = snapshot.data();
+
+                    currentDisplayName =
+                        profile.displayName ||
+                        profile.name ||
+                        currentDisplayName;
+
+                    currentPhotoURL = getProfilePhoto(profile);
+
+                    followingIds = new Set(
+                        Array.isArray(profile.following)
+                            ? profile.following
+                            : []
+                    );
+
+                    updateHeaderAvatar();
+                    renderNotes();
+                }
+            },
+
+            error => {
+                console.error("Profile listener error:", error);
+            }
+        );
+
+
+        // Load notifications
+        loadNotifications();
+
     } else {
-        // Close open comment listeners after logout
+
+        // Logged out
+
         openedComments.clear();
 
         commentListeners.forEach(unsubscribe => unsubscribe());
+
         commentListeners.clear();
+
         commentsCache.clear();
+
+        if (profileUnsubscribe) {
+            profileUnsubscribe();
+            profileUnsubscribe = null;
+        }
+
+        if (notificationUnsubscribe) {
+            notificationUnsubscribe();
+            notificationUnsubscribe = null;
+        }
+
+        if (notificationBadge) {
+            notificationBadge.hidden = true;
+        }
+
+        if (notificationList) {
+            notificationList.innerHTML = `
+                <div class="notification-empty">
+                    Log in to see notifications.
+                </div>
+            `;
+        }
     }
 
+
     updateHeaderAvatar();
+
     renderNotes();
 });
 
 
-// =========================================
-// FIRESTORE NOTES LISTENER
-// =========================================
+/* =========================================
+   FIRESTORE NOTES LISTENER
+========================================= */
 
 const notesQuery = query(
     collection(db, "studyNotes"),
     orderBy("createdAt", "desc")
 );
 
-onSnapshot(
+
+notesUnsubscribe = onSnapshot(
     notesQuery,
 
     snapshot => {
@@ -942,7 +1700,8 @@ onSnapshot(
 
         renderNotes();
 
-        // Scroll to a shared post if URL has a post hash
+
+        // Scroll to shared post
         if (window.location.hash.startsWith("#note-")) {
             requestAnimationFrame(() => {
                 document
@@ -958,60 +1717,15 @@ onSnapshot(
     error => {
         console.error("Loading community posts failed:", error);
 
+        if (emptyState) {
+            emptyState.hidden = true;
+        }
+
         if (feedMessage) {
             feedMessage.textContent =
                 "Could not load posts. Please check Firebase setup and Firestore rules.";
+
+            feedMessage.style.display = "block";
         }
     }
 );
-
-
-/* =========================================
-   SEARCH ICON TOGGLE
-========================================= */
-
-const searchToggle = document.getElementById("searchToggle");
-const communitySearch = document.getElementById("communitySearch");
-
-if (searchToggle && communitySearch && searchInput) {
-
-    searchToggle.addEventListener("click", () => {
-
-        const opening = communitySearch.hidden;
-
-        communitySearch.hidden = !opening;
-
-        searchToggle.classList.toggle("active", opening);
-
-        searchToggle.setAttribute(
-            "aria-expanded",
-            String(opening)
-        );
-
-        if (opening) {
-            searchInput.focus();
-        } else {
-            searchInput.value = "";
-            searchInput.dispatchEvent(
-                new Event("input", { bubbles: true })
-            );
-        }
-
-    });
-
-    searchInput.addEventListener("keydown", event => {
-
-        if (event.key === "Escape") {
-
-            communitySearch.hidden = true;
-            searchToggle.classList.remove("active");
-
-            searchToggle.setAttribute("aria-expanded", "false");
-
-            searchInput.blur();
-
-        }
-
-    });
-
-}
