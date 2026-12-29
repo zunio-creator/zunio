@@ -1755,39 +1755,53 @@ el.notesList?.addEventListener(
         }
 
         if (action === "share") {
-            const shareUrl =
-                `${location.origin}/pages/profile.html?user=${encodeURIComponent(note.authorId)}`;
+    const shareUrl =
+        `${location.origin}/pages/profile.html?user=${encodeURIComponent(note.authorId)}`;
 
-            const shareText =
-                `${note.title || "Study Note"}\n\n` +
-                `${note.content || ""}\n\n` +
-                `${shareUrl}`;
+    const shareText =
+        `${note.title || "Study Note"}\n\n` +
+        `${note.content || ""}\n\n` +
+        `Read on Zunio: ${shareUrl}`;
+
+    try {
+        if (navigator.share) {
+            await navigator.share({
+                title: note.title || "Zunio Study Note",
+                text: shareText,
+                url: shareUrl
+            });
+
+        } else {
+            await copyTextToClipboard(shareText);
+
+            showMessage(
+                el.notesMessage,
+                "Share link copied!"
+            );
+        }
+
+    } catch (error) {
+        if (error.name !== "AbortError") {
+            console.error("Share error:", error);
 
             try {
-                if (navigator.share) {
-                    await navigator.share({
-                        title: note.title || "Zunio Study Note",
-                        text: note.content || "",
-                        url: shareUrl
-                    });
+                await copyTextToClipboard(shareText);
 
-                } else {
-                    await navigator.clipboard.writeText(
-                        shareText
-                    );
+                showMessage(
+                    el.notesMessage,
+                    "Share link copied!"
+                );
 
-                    alert("Note link copied.");
-                }
-
-            } catch (error) {
-                if (error.name !== "AbortError") {
-                    prompt(
-                        "Copy note link:",
-                        shareText
-                    );
-                }
+            } catch {
+                showMessage(
+                    el.notesMessage,
+                    "Unable to share this note.",
+                    true
+                );
             }
         }
+    }
+}
 
         if (
             action === "delete" &&
@@ -1890,32 +1904,61 @@ document.querySelectorAll(".notes-tab").forEach(button => {
 });
 
 /* ==============================================
-   COPY ACCOUNT ID
+   COPY ACCOUNT ID - AUTO COPY
 ============================================== */
 
-$("#copyUserId")?.addEventListener(
-    "click",
-    async () => {
-        const id = viewedProfile?.accountId;
-
-        if (!id) return;
-
-        try {
-            await navigator.clipboard.writeText(id);
-
-            showMessage(
-                el.profileMessage,
-                "Account ID copied."
-            );
-
-        } catch {
-            prompt(
-                "Copy Account ID:",
-                id
-            );
-        }
+async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
     }
-);
+
+    const textarea = document.createElement("textarea");
+
+    textarea.value = text;
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    textarea.style.pointerEvents = "none";
+
+    document.body.appendChild(textarea);
+
+    textarea.select();
+    textarea.setSelectionRange(0, textarea.value.length);
+
+    const copied = document.execCommand("copy");
+
+    textarea.remove();
+
+    if (!copied) {
+        throw new Error("Copy failed");
+    }
+
+    return true;
+}
+
+$("#copyUserId")?.addEventListener("click", async () => {
+    const id = viewedProfile?.accountId;
+
+    if (!id) return;
+
+    try {
+        await copyTextToClipboard(id);
+
+        showMessage(
+            el.profileMessage,
+            "Account ID copied!"
+        );
+
+    } catch (error) {
+        console.error(error);
+
+        showMessage(
+            el.profileMessage,
+            "Unable to copy Account ID.",
+            true
+        );
+    }
+});
 
 /* ==============================================
    DIALOG CLOSE BUTTONS
