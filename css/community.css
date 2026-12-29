@@ -1417,3 +1417,171 @@ button {
         max-width: calc(100vw - 16px);
     }
 }
+
+/* =========================================
+   ZUNIO BRAND - MATCH PROFILE FONT
+========================================= */
+
+.brand-name {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 24px;
+    font-weight: 850;
+    letter-spacing: -1px;
+    font-style: normal;
+    line-height: 1;
+    text-shadow: none;
+}
+
+@media (max-width: 600px) {
+    .brand-name {
+        font-size: 22px;
+        letter-spacing: -1px;
+    }
+}
+
+
+/* =========================================
+   FOLLOWING LABEL
+========================================= */
+
+.following-label {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 6px 0;
+
+    border: 0;
+    background: transparent;
+
+    color: #eab308;
+
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   COMMUNITY ACCOUNT SEARCH RESULT
+========================================= */
+
+.community-account-results {
+    width: min(520px, 100%);
+    margin: 8px auto 0;
+
+    overflow: hidden;
+
+    background: #fff;
+    border: 1px solid #e6e8ef;
+    border-radius: 16px;
+
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
+
+    position: relative;
+    z-index: 30;
+}
+
+.account-search-result {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px 15px;
+
+    color: #202433;
+    text-decoration: none;
+
+    transition: background .2s ease;
+}
+
+.account-search-result:hover {
+    background: #fff7f0;
+}
+
+.account-search-avatar {
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+
+    display: grid;
+    place-items: center;
+
+    overflow: hidden;
+
+    border-radius: 50%;
+
+    background: #fff3e9;
+
+    color: #f97316;
+    font-weight: 800;
+}
+
+.account-search-avatar img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.account-search-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    min-width: 0;
+    flex: 1;
+}
+
+.account-search-info strong {
+    color: #202433;
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.account-search-info small {
+    color: #777f90;
+    font-size: 12px;
+}
+
+.account-search-view {
+    color: #f97316;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.account-search-message {
+    padding: 14px;
+
+    color: #777f90;
+
+    font-size: 13px;
+    text-align: center;
+}
+
+/* =========================================
+   COMMUNITY AVATAR IMAGE FIX
+========================================= */
+
+.header-avatar img,
+#headerAvatar img,
+.post-avatar img,
+.comment-avatar img,
+.notification-avatar img,
+.account-search-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 50%;
+}
+
+.post-avatar,
+.comment-avatar,
+.notification-avatar,
+.account-search-avatar {
+    overflow: hidden;
+    flex-shrink: 0;
+}
