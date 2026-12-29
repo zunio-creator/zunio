@@ -1359,3 +1359,30 @@ body.profile-page #myNotesList .profile-note-meta {
     width: 100% !important;
     text-align: left !important;
 }
+
+/* Mobile Note Menu Fix */
+@media (max-width: 600px) {
+
+    .note-menu {
+        width: 145px;
+        padding: 4px;
+        gap: 0;
+        top: 36px;
+        right: 0;
+    }
+
+    .note-menu button {
+        min-height: 32px;
+        height: 32px;
+        padding: 6px 9px;
+        font-size: 12px;
+        line-height: 1.2;
+    }
+
+    .note-menu button.delete-action {
+        min-height: 32px;
+        height: 32px;
+        margin: 0;
+        padding: 6px 9px;
+    }
+}
