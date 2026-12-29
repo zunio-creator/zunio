@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,204 +13,178 @@
 
 <header class="profile-topbar">
     <a href="community.html" class="logo">ZUNIO<span>.</span></a>
-
-    <div class="header-actions">
-        <button id="searchToggle" class="icon-button" type="button"
-                aria-label="Search users">⌕</button>
-
-        <button id="notificationButton" class="icon-button notification-button"
-                type="button" aria-label="Notifications">
-            ♡ <span id="notificationBadge" hidden>0</span>
-        </button>
-
-        <a href="community.html" class="header-link">Community</a>
-        <a href="login.html" id="loginButton" class="header-link" hidden>Login</a>
-        <button id="settingsButton" class="icon-button" type="button"
-                aria-label="Settings">⚙</button>
-    </div>
+    <a href="community.html" class="back-community">← Back to Community</a>
 </header>
-
-<div id="searchPanel" class="header-search-panel" hidden>
-    <form id="followForm" class="search-form">
-        <input id="followUserId" type="search"
-               placeholder="Search ZNIO account ID..." required>
-        <button class="primary-button" type="submit">Search</button>
-    </form>
-    <div id="followResult"></div>
-</div>
-
-<div id="notificationPanel" class="notification-panel" hidden>
-    <div class="panel-heading">
-        <h3>Notifications</h3>
-        <button id="markAllRead" class="text-button" type="button">Mark all read</button>
-    </div>
-    <div id="notificationList">
-        <p class="muted">No notifications yet.</p>
-    </div>
-</div>
 
 <main class="profile-container">
 
-    <section class="profile-card">
-        <div class="profile-heading">
-            <div class="avatar" id="profileAvatar">Z</div>
+    <div id="profileContent">
 
-            <div class="profile-details">
-                <h1 id="profileName">Loading profile...</h1>
-                <p id="profileEmail" class="muted"></p>
+        <section class="profile-card" id="profileCard">
+            <div class="profile-heading">
+                <div class="avatar" id="profileAvatar">Z</div>
 
-                <p class="user-id">
-                    Account ID: <strong id="userId">Loading...</strong>
-                </p>
+                <div class="profile-details">
+                    <h1 id="profileName">Loading profile...</h1>
+                    <p id="profileEmail" class="muted"></p>
 
-                <button id="copyUserId" class="text-button" type="button">
-                    Copy ID
-                </button>
+                    <p class="user-id">
+                        Account ID: <strong id="userId">Loading...</strong>
+                    </p>
 
-                <button id="editNameButton" class="text-button" type="button">
-                    Edit profile
-                </button>
+                    <p class="study-level">
+                        Study Level: <strong id="studyLevel">Not set</strong>
+                    </p>
 
-                <button id="publicFollowButton" class="primary-button" type="button" hidden>
-                    Follow
-                </button>
+                    <div class="profile-controls">
+                        <button id="copyUserId" class="text-button" type="button">Copy ID</button>
+                        <button id="editNameButton" class="text-button" type="button">Edit Profile</button>
+                        <button id="publicFollowButton" class="primary-button" type="button" hidden>Follow</button>
+                    </div>
+                </div>
             </div>
-        </div>
 
-        <div class="profile-stats">
-            <button type="button" class="stat-item" id="showFollowers">
-                <strong id="followersCount">0</strong>
-                <span>Followers</span>
+            <div class="profile-stats">
+                <button type="button" class="stat-item" id="showFollowers">
+                    <strong id="followersCount">0</strong>
+                    <span>Followers</span>
+                </button>
+
+                <button type="button" class="stat-item" id="showFollowing">
+                    <strong id="followingCount">0</strong>
+                    <span>Following</span>
+                </button>
+
+                <div class="stat-item">
+                    <strong id="notesCount">0</strong>
+                    <span>Notes</span>
+                </div>
+            </div>
+
+            <p id="profileMessage" class="message" role="status"></p>
+        </section>
+
+        <section class="section-card collection-section" id="collectionSection">
+            <div class="collection-heading">
+                <div>
+                    <h2>My Collections</h2>
+                    <p class="muted">Your organized study notes</p>
+                </div>
+
+                <div class="collection-heading-actions">
+                    <button id="viewCollectionsButton" class="text-button" type="button">View</button>
+                    <button id="createCollectionButton" class="primary-button" type="button">+ Create</button>
+                </div>
+            </div>
+
+            <div id="collectionPreview" class="collection-preview"></div>
+            <div id="collectionList" class="collection-list" hidden></div>
+            <p id="collectionEmpty" class="empty-state" hidden>No collections yet.</p>
+        </section>
+
+        <section class="section-card">
+            <div class="notes-heading">
+                <h2 id="notesHeading">My Notes</h2>
+
+                <div class="notes-tabs" id="notesTabs">
+                    <button class="notes-tab active" type="button" data-tab="uploaded">Uploaded</button>
+                    <button class="notes-tab" type="button" data-tab="saved">Saved</button>
+                </div>
+            </div>
+
+            <button id="clearCollectionFilter" class="text-button clear-filter" type="button" hidden>
+                ← All My Notes
             </button>
 
-            <button type="button" class="stat-item" id="showFollowing">
-                <strong id="followingCount">0</strong>
-                <span>Following</span>
-            </button>
+            <p id="myNotesMessage" class="muted" role="status"></p>
+            <div id="myNotesList" class="notes-list"></div>
+            <div id="myNotesEmpty" class="empty-state" hidden>No notes to show yet.</div>
+        </section>
 
-            <div class="stat-item">
-                <strong id="notesCount">0</strong>
-                <span>Notes</span>
-            </div>
-        </div>
+    </div>
 
-        <p id="profileMessage" class="message" role="status"></p>
-    </section>
-
-    <section class="section-card" id="collectionSection">
-        <div class="section-heading">
+    <section class="people-view" id="peopleSection" hidden>
+        <div class="people-view-heading">
             <div>
-                <h2>My Collections</h2>
-                <p class="muted">Organize your study notes.</p>
+                <h2>Connections</h2>
+                <p class="muted">Your Zunio community connections</p>
             </div>
-            <button id="createCollectionButton" class="primary-button" type="button">
-                + Create
+
+            <button id="closePeople" class="text-button" type="button">
+                ← Back to Profile
             </button>
         </div>
 
-        <div id="collectionList" class="collection-list"></div>
-        <p id="collectionEmpty" class="empty-state">No collections yet.</p>
-    </section>
+        <div class="people-columns">
+            <div class="people-column">
+                <h3>Followers <span id="peopleFollowersCount">0</span></h3>
+                <div id="followersList" class="people-list"></div>
+            </div>
 
-    <section class="section-card" id="noteForm">
-        <h2>Create Study Note</h2>
-        <p class="muted">Share text-based study materials with the community.</p>
-
-        <form id="noteFormElement">
-            <label for="noteTitle">Note title</label>
-            <input id="noteTitle" maxlength="150"
-                   placeholder="Enter note title" required>
-
-            <label for="noteContent">Your note</label>
-            <textarea id="noteContent" rows="6" maxlength="20000"
-                      placeholder="Write your study notes..." required></textarea>
-
-            <label for="noteCollection">Add to collection</label>
-            <select id="noteCollection">
-                <option value="">No collection</option>
-            </select>
-
-            <button id="publishButton" class="primary-button" type="submit">
-                Publish Note
-            </button>
-            <p id="formMessage" class="message" role="status"></p>
-        </form>
-    </section>
-
-    <section class="section-card">
-        <div class="notes-heading">
-            <h2 id="notesHeading">My Notes</h2>
-
-            <div class="notes-tabs" id="notesTabs">
-                <button class="notes-tab active" type="button" data-tab="uploaded">
-                    Uploaded
-                </button>
-                <button class="notes-tab" type="button" data-tab="saved">
-                    Saved
-                </button>
+            <div class="people-column">
+                <h3>Following <span id="peopleFollowingCount">0</span></h3>
+                <div id="followingList" class="people-list"></div>
             </div>
         </div>
-
-        <p id="myNotesMessage" class="muted" role="status"></p>
-        <div id="myNotesList" class="notes-list"></div>
-        <div id="myNotesEmpty" class="empty-state" hidden>
-            No notes to show yet.
-        </div>
     </section>
 
-    <section class="section-card" id="peopleSection" hidden>
-        <div class="people-heading">
-            <h2 id="peopleTitle">Followers</h2>
-            <button id="closePeople" class="text-button" type="button">Close</button>
-        </div>
-        <div id="peopleList"></div>
-    </section>
 </main>
+
+<dialog id="editProfileDialog" class="profile-dialog">
+    <div class="dialog-heading">
+        <h2>Edit Profile</h2>
+        <button class="icon-button" type="button" data-close="editProfileDialog">✕</button>
+    </div>
+
+    <form id="editProfileForm">
+        <div class="avatar-edit-preview">
+            <div id="avatarPreview" class="avatar preview-avatar">Z</div>
+            <button id="chooseAvatarButton" class="secondary-button" type="button">
+                Choose Avatar
+            </button>
+        </div>
+
+        <label for="editDisplayName">Display Name</label>
+        <input id="editDisplayName" maxlength="60" required>
+
+        <label for="editStudyLevel">Study Level</label>
+        <input id="editStudyLevel" maxlength="60" placeholder="e.g. University Student">
+
+        <p id="editProfileMessage" class="message"></p>
+        <button class="primary-button full-button" type="submit">Save Changes</button>
+    </form>
+</dialog>
+
+<dialog id="avatarDialog" class="profile-dialog avatar-dialog">
+    <div class="dialog-heading">
+        <h2>Choose Avatar</h2>
+        <button class="icon-button" type="button" data-close="avatarDialog">✕</button>
+    </div>
+
+    <p class="muted">Choose your favorite profile avatar.</p>
+    <div id="avatarGallery" class="avatar-gallery">
+        <p class="muted">Loading avatars...</p>
+    </div>
+
+    <p id="avatarMessage" class="message"></p>
+    <button id="confirmAvatarButton" class="primary-button full-button" type="button">
+        Use Selected Avatar
+    </button>
+</dialog>
 
 <dialog id="collectionDialog" class="profile-dialog">
     <div class="dialog-heading">
         <h2>Create Collection</h2>
-        <button class="icon-button" type="button" data-close-dialog="collectionDialog">✕</button>
+        <button class="icon-button" type="button" data-close="collectionDialog">✕</button>
     </div>
 
     <form id="collectionForm">
-        <label for="collectionName">Collection name</label>
-        <input id="collectionName" maxlength="50"
-               placeholder="e.g. Biology, History" required>
-        <button class="primary-button" type="submit">Create Collection</button>
+        <label for="collectionName">Collection Name</label>
+        <input id="collectionName" maxlength="50" placeholder="e.g. Biology, History" required>
+        <button class="primary-button full-button" type="submit">Create Collection</button>
         <p id="collectionMessage" class="message"></p>
     </form>
 </dialog>
-
-<dialog id="settingsDialog" class="profile-dialog">
-    <div class="dialog-heading">
-        <h2>Settings</h2>
-        <button id="closeSettings" class="icon-button" type="button">✕</button>
-    </div>
-
-    <p class="muted">Manage your Zunio account.</p>
-
-    <label for="themeSelect">Appearance</label>
-    <select id="themeSelect">
-        <option value="system">System</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-    </select>
-
-    <button id="settingsEditName" class="settings-row" type="button">Edit display name</button>
-    <button id="changePasswordButton" class="settings-row" type="button">Reset password by email</button>
-    <button id="settingsCommunity" class="settings-row" type="button">Go to Community</button>
-    <button id="logoutButton" class="settings-row" type="button">Log out</button>
-    <button id="deleteAccountButton" class="settings-row danger-button" type="button">Delete account</button>
-
-    <p id="settingsMessage" class="message" role="status"></p>
-</dialog>
-
-<nav class="bottom-nav">
-    <a href="community.html"><span>⌂</span><span>Home</span></a>
-    <a href="profile.html" class="active"><span>♙</span><span>Profile</span></a>
-    <a href="#noteForm"><span>＋</span><span>Create</span></a>
-</nav>
 
 <script type="module" src="../JS/profile.js"></script>
 </body>
