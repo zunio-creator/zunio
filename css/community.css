@@ -1585,3 +1585,32 @@ button {
     overflow: hidden;
     flex-shrink: 0;
 }
+
+.post-header {
+    display: flex;
+    align-items: center;
+}
+
+.post-creator-link {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    text-decoration: none;
+    color: inherit;
+}
+
+.post-creator-link .post-avatar {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+}
+
+.post-creator-link .post-author {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+}
