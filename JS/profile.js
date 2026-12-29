@@ -46,8 +46,8 @@ const AVATAR_FOLDER = "../images/avatars/";
 const AVATAR_FILES = [
     "Boy Avater.webp",
     "Girl Avater.webp",
-    "Christmas boy Avater.webp",
-    "Christmas girl Avater.webp",
+    "Christmas boy avater.webp",
+    "Christmas girl avater.webp",
     "Myanmar traditional boy.webp",
     "Myanmar traditional girl.webp"
 ];
