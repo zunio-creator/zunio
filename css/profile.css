@@ -1,4 +1,3 @@
-
 /* =========================================
    ZUNIO PROFILE
 ========================================= */
@@ -628,8 +627,9 @@ button.stat-item:hover {
     text-align: left;
 }
 
+
 /* =========================================
-   NOTE MENU
+   NOTE MENU - RESPONSIVE
 ========================================= */
 
 .note-menu-wrap {
@@ -647,12 +647,15 @@ button.stat-item:hover {
     background: var(--card-bg);
     color: var(--text);
     font-size: 21px;
+    cursor: pointer;
 }
 
 .note-menu-button:hover {
     border-color: var(--accent);
     color: var(--accent);
 }
+
+/* Default: Vertical menu */
 
 .note-menu {
     position: absolute;
@@ -661,8 +664,10 @@ button.stat-item:hover {
     z-index: 100;
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 2px;
-    width: 160px;
+    width: 155px;
+    max-width: calc(100vw - 24px);
     padding: 5px;
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -673,15 +678,19 @@ button.stat-item:hover {
 .note-menu button {
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     width: 100%;
-    min-height: 38px;
-    padding: 9px 11px;
+    min-width: 0;
+    min-height: 36px;
+    margin: 0;
+    padding: 7px 10px;
     border: 0;
     border-radius: 7px;
     background: transparent;
     color: var(--text);
     text-align: left;
-    font-size: 13px;
+    font-size: 12px;
+    line-height: 1.2;
     white-space: nowrap;
 }
 
@@ -690,21 +699,12 @@ button.stat-item:hover {
     color: var(--accent);
 }
 
-/* Delete button separated from other actions */
-
 .note-menu button.delete-action {
-    display: flex !important;
-    position: static !important;
-    order: 0 !important;
-    align-items: center;
-    min-height: 38px !important;
-    height: 38px !important;
-    margin: 0 !important;
-    padding: 9px 11px !important;
-    border: 0 !important;
-    transform: none !important;
+    min-height: 36px;
+    margin: 0;
+    padding: 7px 10px;
+    border: 0;
     color: #dc2626;
-    line-height: normal;
 }
 
 .note-menu button.delete-action:hover {
@@ -712,12 +712,70 @@ button.stat-item:hover {
     color: #dc2626;
 }
 
-.empty-state {
-    padding: 25px 10px;
-    color: var(--muted);
-    font-size: 13px;
-    text-align: center;
+/* =========================================
+   MOBILE MENU
+========================================= */
+
+@media (max-width: 520px) {
+
+    .note-menu {
+        top: 38px;
+        right: 0;
+        width: 140px;
+        padding: 4px;
+        gap: 1px;
+    }
+
+    .note-menu button,
+    .note-menu button.delete-action {
+        min-height: 32px;
+        height: 32px;
+        padding: 6px 8px;
+        font-size: 11px;
+    }
 }
+
+/* =========================================
+   HORIZONTAL MENU WHEN SPACE IS LIMITED
+========================================= */
+
+@media (max-width: 360px) {
+
+    .note-menu {
+        position: fixed;
+        top: auto;
+        right: 10px;
+        bottom: 12px;
+        left: 10px;
+
+        width: auto;
+        max-width: none;
+
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+
+        gap: 5px;
+        padding: 8px;
+
+        border-radius: 12px;
+    }
+
+    .note-menu button,
+    .note-menu button.delete-action {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 65px;
+        min-height: 34px;
+        height: 34px;
+        justify-content: center;
+        padding: 6px;
+        font-size: 11px;
+        text-align: center;
+    }
+}
+
 
 /* =========================================
    CONNECTIONS
@@ -1358,31 +1416,4 @@ body.profile-page #myNotesList .profile-note-meta {
     display: block !important;
     width: 100% !important;
     text-align: left !important;
-}
-
-/* Mobile Note Menu Fix */
-@media (max-width: 600px) {
-
-    .note-menu {
-        width: 145px;
-        padding: 4px;
-        gap: 0;
-        top: 36px;
-        right: 0;
-    }
-
-    .note-menu button {
-        min-height: 32px;
-        height: 32px;
-        padding: 6px 9px;
-        font-size: 12px;
-        line-height: 1.2;
-    }
-
-    .note-menu button.delete-action {
-        min-height: 32px;
-        height: 32px;
-        margin: 0;
-        padding: 6px 9px;
-    }
 }
