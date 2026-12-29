@@ -1,8 +1,8 @@
-
 /* =========================================
    ZUNIO COMMUNITY
    Firebase + Like + Save + Follow
    Comments + Notifications + Profile Avatar
+   Account ID Search
 ========================================= */
 
 import { auth } from "./firebase-config.js";
@@ -21,7 +21,8 @@ import {
     arrayUnion,
     arrayRemove,
     addDoc,
-    serverTimestamp
+    serverTimestamp,
+    where
 } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
 
 import {
@@ -37,6 +38,7 @@ const db = getFirestore(auth.app);
 ========================================= */
 
 const notesFeed = document.getElementById("notesFeed");
+
 const searchInput = document.getElementById("searchInput");
 const searchToggle = document.getElementById("searchToggle");
 const communitySearch = document.getElementById("communitySearch");
@@ -66,6 +68,7 @@ const notificationClose = document.getElementById("notificationClose");
 let allNotes = [];
 
 let currentUser = null;
+
 let currentDisplayName = "Zunio Learner";
 let currentPhotoURL = "";
 
@@ -76,8 +79,15 @@ let notesUnsubscribe = null;
 let notificationUnsubscribe = null;
 
 const openedComments = new Set();
+
 const commentListeners = new Map();
 const commentsCache = new Map();
+
+const userProfileCache = new Map();
+const userProfileRequests = new Map();
+
+let accountSearchTimer = null;
+let accountSearchVersion = 0;
 
 
 /* =========================================
@@ -153,22 +163,23 @@ function escapeHTML(value = "") {
 
 
 function safeURL(value = "") {
-    const url = String(value).trim();
+    const raw = String(value).trim();
 
-    if (!url) return "";
+    if (!raw) return "";
 
     try {
-        const parsed = new URL(url);
+        // Relative path နဲ့ Absolute URL နှစ်မျိုးလုံး လက်ခံမယ်
+        const parsed = new URL(raw, window.location.href);
 
         if (
             parsed.protocol === "https:" ||
             parsed.protocol === "http:"
         ) {
-            return escapeHTML(url);
+            return escapeHTML(parsed.href);
         }
 
-    } catch {
-        return "";
+    } catch (error) {
+        console.error("Invalid image URL:", raw);
     }
 
     return "";
@@ -247,15 +258,93 @@ function formatNotificationDate(timestamp) {
 }
 
 
+/* =========================================
+   PROFILE AVATAR HELPER
+========================================= */
+
 function getProfilePhoto(profile = {}) {
     return (
+        profile.avatarUrl ||
+        profile.avatarURL ||
         profile.photoURL ||
         profile.photoUrl ||
         profile.profileImage ||
-        profile.avatarURL ||
-        profile.avatarUrl ||
-        currentUser?.photoURL ||
         ""
+    );
+}
+
+
+function getProfileName(profile = {}) {
+    return (
+        profile.displayName ||
+        profile.name ||
+        profile.email?.split("@")[0] ||
+        "Zunio Learner"
+    );
+}
+
+
+/* =========================================
+   USER PROFILE CACHE
+========================================= */
+
+async function getUserProfile(uid) {
+    if (!uid) return null;
+
+    if (userProfileCache.has(uid)) {
+        return userProfileCache.get(uid);
+    }
+
+    if (userProfileRequests.has(uid)) {
+        return userProfileRequests.get(uid);
+    }
+
+    const request = getDoc(
+        doc(db, "userProfiles", uid)
+    )
+    .then(snapshot => {
+
+        if (!snapshot.exists()) return null;
+
+        const profile = {
+            uid: snapshot.id,
+            ...snapshot.data()
+        };
+
+        userProfileCache.set(uid, profile);
+
+        return profile;
+    })
+    .catch(error => {
+
+        console.error(
+            "User profile loading error:",
+            error
+        );
+
+        return null;
+    })
+    .finally(() => {
+        userProfileRequests.delete(uid);
+    });
+
+    userProfileRequests.set(uid, request);
+
+    return request;
+}
+
+
+async function preloadUserProfiles(ids = []) {
+    const uniqueIds = [
+        ...new Set(
+            ids.filter(id =>
+                typeof id === "string" && id.length > 0
+            )
+        )
+    ];
+
+    await Promise.all(
+        uniqueIds.map(getUserProfile)
     );
 }
 
@@ -267,34 +356,52 @@ function getProfilePhoto(profile = {}) {
 function updateHeaderAvatar() {
     if (!headerAvatar) return;
 
+    if (headerAvatarImage) {
+        headerAvatarImage.onerror = null;
+    }
+
     headerAvatar.title = currentUser
         ? currentDisplayName
         : "My Profile";
 
     const photoURL = safeURL(currentPhotoURL);
 
-    if (photoURL) {
+    if (photoURL && headerAvatarImage) {
+
         headerAvatarImage.src = photoURL;
         headerAvatarImage.hidden = false;
 
-        headerAvatarFallback.hidden = true;
+        if (headerAvatarFallback) {
+            headerAvatarFallback.hidden = true;
+        }
 
         headerAvatarImage.onerror = () => {
+
             headerAvatarImage.hidden = true;
-            headerAvatarFallback.hidden = false;
-            headerAvatarFallback.textContent =
-                getInitial(currentDisplayName);
+
+            if (headerAvatarFallback) {
+                headerAvatarFallback.hidden = false;
+
+                headerAvatarFallback.textContent =
+                    getInitial(currentDisplayName);
+            }
         };
 
     } else {
-        headerAvatarImage.removeAttribute("src");
-        headerAvatarImage.hidden = true;
 
-        headerAvatarFallback.hidden = false;
-        headerAvatarFallback.textContent =
-            currentUser
-                ? getInitial(currentDisplayName)
-                : "?";
+        if (headerAvatarImage) {
+            headerAvatarImage.removeAttribute("src");
+            headerAvatarImage.hidden = true;
+        }
+
+        if (headerAvatarFallback) {
+            headerAvatarFallback.hidden = false;
+
+            headerAvatarFallback.textContent =
+                currentUser
+                    ? getInitial(currentDisplayName)
+                    : "?";
+        }
     }
 }
 
@@ -335,7 +442,8 @@ const icons = {
 
 /* =========================================
    NOTIFICATION SYSTEM
-   notifications/{userId}/items
+   Shared Profile + Community Collection
+   notifications/{notificationId}
 ========================================= */
 
 async function createNotification({
@@ -349,20 +457,22 @@ async function createNotification({
     if (recipientId === currentUser.uid) return;
 
     try {
+
         await addDoc(
-            collection(
-                db,
-                "notifications",
-                recipientId,
-                "items"
-            ),
+            collection(db, "notifications"),
             {
-                type,
-                message,
+                recipientId,
 
                 actorId: currentUser.uid,
                 actorName: currentDisplayName,
                 actorPhoto: currentPhotoURL || "",
+
+                type,
+
+                // Profile uses text
+                // Community supports both fields
+                text: message,
+                message: message,
 
                 noteId,
 
@@ -372,10 +482,18 @@ async function createNotification({
         );
 
     } catch (error) {
-        console.error("Notification creation error:", error);
+
+        console.error(
+            "Notification creation error:",
+            error
+        );
     }
 }
 
+
+/* =========================================
+   RENDER NOTIFICATIONS
+========================================= */
 
 function renderNotifications(snapshot) {
     if (!notificationList) return;
@@ -390,6 +508,7 @@ function renderNotifications(snapshot) {
     ).length;
 
     if (notificationBadge) {
+
         notificationBadge.hidden = unreadCount === 0;
 
         notificationBadge.textContent =
@@ -399,6 +518,7 @@ function renderNotifications(snapshot) {
     }
 
     if (!notifications.length) {
+
         notificationList.innerHTML = `
             <div class="notification-empty">
                 No notifications yet.
@@ -409,15 +529,26 @@ function renderNotifications(snapshot) {
     }
 
     notificationList.innerHTML = notifications.map(item => {
+
+        const actorProfile =
+            userProfileCache.get(item.actorId) || {};
+
         const actorName = escapeHTML(
-            item.actorName || "Zunio learner"
+            item.actorName ||
+            getProfileName(actorProfile)
         );
 
         const message = escapeHTML(
-            item.message || "interacted with you."
+            item.text ||
+            item.message ||
+            "interacted with you."
         );
 
-        const photoURL = safeURL(item.actorPhoto || "");
+        const photoURL = safeURL(
+            getProfilePhoto(actorProfile) ||
+            item.actorPhoto ||
+            ""
+        );
 
         const avatar = photoURL
             ? `
@@ -427,17 +558,22 @@ function renderNotifications(snapshot) {
                     loading="lazy"
                 >
             `
-            : escapeHTML(getInitial(item.actorName || "Z"));
+            : escapeHTML(
+                getInitial(
+                    item.actorName ||
+                    getProfileName(actorProfile)
+                )
+            );
 
-        const unreadClass = item.read === true
-            ? ""
-            : "unread";
+        const unreadClass =
+            item.read === true ? "" : "unread";
 
         return `
             <div
                 class="notification-item ${unreadClass}"
                 data-notification-id="${escapeHTML(item.id)}"
                 data-note-id="${escapeHTML(item.noteId || "")}"
+                data-actor-id="${escapeHTML(item.actorId || "")}"
             >
 
                 <div class="notification-avatar">
@@ -445,21 +581,30 @@ function renderNotifications(snapshot) {
                 </div>
 
                 <div class="notification-content">
+
                     <p>
                         <strong>${actorName}</strong>
                         ${message}
                     </p>
 
                     <small>
-                        ${escapeHTML(formatNotificationDate(item.createdAt))}
+                        ${escapeHTML(
+                            formatNotificationDate(item.createdAt)
+                        )}
                     </small>
+
                 </div>
 
             </div>
         `;
+
     }).join("");
 }
 
+
+/* =========================================
+   LOAD NOTIFICATIONS
+========================================= */
 
 function loadNotifications() {
     if (!currentUser || !notificationList) return;
@@ -470,13 +615,16 @@ function loadNotifications() {
     }
 
     const notificationsQuery = query(
-        collection(
-            db,
-            "notifications",
-            currentUser.uid,
-            "items"
+        collection(db, "notifications"),
+
+        where(
+            "recipientId",
+            "==",
+            currentUser.uid
         ),
+
         orderBy("createdAt", "desc"),
+
         limit(40)
     );
 
@@ -484,11 +632,24 @@ function loadNotifications() {
         notificationsQuery,
 
         snapshot => {
+
             renderNotifications(snapshot);
+
+            const actorIds = snapshot.docs.map(
+                item => item.data().actorId
+            );
+
+            preloadUserProfiles(actorIds).then(() => {
+                renderNotifications(snapshot);
+            });
         },
 
         error => {
-            console.error("Notification loading error:", error);
+
+            console.error(
+                "Notification loading error:",
+                error
+            );
 
             notificationList.innerHTML = `
                 <div class="notification-empty">
@@ -500,16 +661,19 @@ function loadNotifications() {
 }
 
 
+/* =========================================
+   MARK NOTIFICATION AS READ
+========================================= */
+
 async function markNotificationAsRead(notificationId) {
     if (!currentUser || !notificationId) return;
 
     try {
+
         await updateDoc(
             doc(
                 db,
                 "notifications",
-                currentUser.uid,
-                "items",
                 notificationId
             ),
             {
@@ -518,10 +682,18 @@ async function markNotificationAsRead(notificationId) {
         );
 
     } catch (error) {
-        console.error("Mark notification read error:", error);
+
+        console.error(
+            "Mark notification read error:",
+            error
+        );
     }
 }
 
+
+/* =========================================
+   NOTIFICATION DROPDOWN
+========================================= */
 
 function closeNotifications() {
     if (!notificationDropdown || !notificationBtn) return;
@@ -544,7 +716,10 @@ function toggleNotifications() {
 
     notificationDropdown.hidden = !opening;
 
-    notificationBtn.classList.toggle("active", opening);
+    notificationBtn.classList.toggle(
+        "active",
+        opening
+    );
 
     notificationBtn.setAttribute(
         "aria-expanded",
@@ -575,20 +750,28 @@ notificationClose?.addEventListener(
 notificationDropdown?.addEventListener(
     "click",
     async event => {
+
         const item = event.target.closest(
             ".notification-item"
         );
 
         if (!item) return;
 
-        const notificationId = item.dataset.notificationId;
-        const noteId = item.dataset.noteId;
+        const notificationId =
+            item.dataset.notificationId;
+
+        const noteId =
+            item.dataset.noteId;
+
+        const actorId =
+            item.dataset.actorId;
 
         await markNotificationAsRead(notificationId);
 
         closeNotifications();
 
         if (noteId) {
+
             const target = document.getElementById(
                 `note-${CSS.escape(noteId)}`
             );
@@ -597,6 +780,11 @@ notificationDropdown?.addEventListener(
                 behavior: "smooth",
                 block: "center"
             });
+
+        } else if (actorId) {
+
+            window.location.href =
+                `profile.html?user=${encodeURIComponent(actorId)}`;
         }
     }
 );
@@ -621,13 +809,17 @@ function closeDesktopMenu() {
 
 
 desktopMenuBtn?.addEventListener("click", event => {
+
     event.stopPropagation();
 
     const opening = desktopDropdown.hidden;
 
     desktopDropdown.hidden = !opening;
 
-    desktopMenuBtn.classList.toggle("active", opening);
+    desktopMenuBtn.classList.toggle(
+        "active",
+        opening
+    );
 
     desktopMenuBtn.setAttribute(
         "aria-expanded",
@@ -661,7 +853,9 @@ document.addEventListener("click", event => {
 
 
 document.addEventListener("keydown", event => {
+
     if (event.key === "Escape") {
+
         closeDesktopMenu();
         closeNotifications();
 
@@ -685,6 +879,7 @@ function isFollowing(authorId) {
 
 
 async function followUser(authorId, button) {
+
     if (!currentUser) {
         alert("Please log in to follow this user.");
         return;
@@ -697,6 +892,7 @@ async function followUser(authorId, button) {
     button.disabled = true;
 
     try {
+
         const profileRef = doc(
             db,
             "userProfiles",
@@ -723,11 +919,15 @@ async function followUser(authorId, button) {
         renderNotes();
 
     } catch (error) {
+
         console.error("Follow error:", error);
 
-        alert("Could not follow this user. Please try again.");
+        alert(
+            "Could not follow this user. Please try again."
+        );
 
     } finally {
+
         button.disabled = false;
     }
 }
@@ -738,6 +938,7 @@ async function followUser(authorId, button) {
 ========================================= */
 
 function renderComments(noteId) {
+
     const panel = notesFeed?.querySelector(
         `.comments-panel[data-comments-id="${CSS.escape(noteId)}"]`
     );
@@ -751,6 +952,7 @@ function renderComments(noteId) {
     const comments = commentsCache.get(noteId) || [];
 
     if (!comments.length) {
+
         list.innerHTML = `
             <p class="no-comments">
                 No comments yet. Be the first to comment.
@@ -761,9 +963,19 @@ function renderComments(noteId) {
     }
 
     list.innerHTML = comments.map(comment => {
-        const authorName = comment.authorName || "Zunio learner";
+
+        const authorProfile =
+            userProfileCache.get(comment.authorId) || {};
+
+        const authorName =
+            comment.authorName ||
+            getProfileName(authorProfile);
+
         const photoURL = safeURL(
-            comment.authorPhoto || ""
+            getProfilePhoto(authorProfile) ||
+            comment.authorPhoto ||
+            comment.authorAvatar ||
+            ""
         );
 
         const avatar = photoURL
@@ -794,13 +1006,16 @@ function renderComments(noteId) {
                     </p>
 
                     <small class="comment-date">
-                        ${escapeHTML(formatCommentDate(comment.createdAt))}
+                        ${escapeHTML(
+                            formatCommentDate(comment.createdAt)
+                        )}
                     </small>
 
                 </div>
 
             </div>
         `;
+
     }).join("");
 }
 
@@ -810,16 +1025,20 @@ function renderComments(noteId) {
 ========================================= */
 
 function stopCommentListener(noteId) {
+
     const unsubscribe = commentListeners.get(noteId);
 
     if (unsubscribe) {
+
         unsubscribe();
+
         commentListeners.delete(noteId);
     }
 }
 
 
 function startCommentListener(noteId) {
+
     if (commentListeners.has(noteId)) return;
 
     const commentsQuery = query(
@@ -831,6 +1050,7 @@ function startCommentListener(noteId) {
         commentsQuery,
 
         snapshot => {
+
             const comments = snapshot.docs.map(item => ({
                 id: item.id,
                 ...item.data()
@@ -839,10 +1059,20 @@ function startCommentListener(noteId) {
             commentsCache.set(noteId, comments);
 
             renderComments(noteId);
+
+            preloadUserProfiles(
+                comments.map(comment => comment.authorId)
+            ).then(() => {
+                renderComments(noteId);
+            });
         },
 
         error => {
-            console.error("Comment loading error:", error);
+
+            console.error(
+                "Comment loading error:",
+                error
+            );
 
             const panel = notesFeed?.querySelector(
                 `.comments-panel[data-comments-id="${CSS.escape(noteId)}"]`
@@ -851,6 +1081,7 @@ function startCommentListener(noteId) {
             const list = panel?.querySelector(".comments-list");
 
             if (list) {
+
                 list.innerHTML = `
                     <p class="no-comments">
                         Could not load comments.
@@ -865,7 +1096,9 @@ function startCommentListener(noteId) {
 
 
 function syncCommentListeners() {
+
     for (const noteId of commentListeners.keys()) {
+
         if (!openedComments.has(noteId)) {
             stopCommentListener(noteId);
         }
@@ -882,6 +1115,7 @@ function syncCommentListeners() {
 ========================================= */
 
 function renderCommentPanel(note) {
+
     if (!openedComments.has(note.id)) return "";
 
     return `
@@ -895,9 +1129,11 @@ function renderCommentPanel(note) {
             </h4>
 
             <div class="comments-list">
+
                 <p class="no-comments">
                     Loading comments...
                 </p>
+
             </div>
 
             ${
@@ -945,6 +1181,7 @@ function renderCommentPanel(note) {
 ========================================= */
 
 function renderNote(note) {
+
     const likedBy = Array.isArray(note.likedBy)
         ? note.likedBy
         : [];
@@ -955,7 +1192,12 @@ function renderNote(note) {
 
     const saved = isSaved(note.id);
 
-    const authorName = note.authorName || "Zunio learner";
+    const authorProfile =
+        userProfileCache.get(note.authorId) || {};
+
+    const authorName =
+        note.authorName ||
+        getProfileName(authorProfile);
 
     const author = escapeHTML(authorName);
 
@@ -972,6 +1214,9 @@ function renderNote(note) {
     const alreadyFollowing = isFollowing(note.authorId);
 
     const authorPhoto = safeURL(
+        getProfilePhoto(authorProfile) ||
+        note.authorAvatar ||
+        note.authorAvatarUrl ||
         note.authorPhoto ||
         note.authorPhotoURL ||
         note.photoURL ||
@@ -988,19 +1233,34 @@ function renderNote(note) {
         `
         : escapeHTML(getInitial(authorName));
 
+
+    /* FOLLOW BUTTON */
+
     let followButton = "";
 
-    if (!isOwnPost && !alreadyFollowing && note.authorId) {
-        followButton = `
-            <button
-                type="button"
-                class="follow-pill"
-                data-action="follow"
-                data-author-id="${escapeHTML(note.authorId)}"
-            >
-                Follow
-            </button>
-        `;
+    if (!isOwnPost && note.authorId) {
+
+        if (alreadyFollowing) {
+
+            followButton = `
+                <span class="following-label">
+                    Following
+                </span>
+            `;
+
+        } else {
+
+            followButton = `
+                <button
+                    type="button"
+                    class="follow-pill"
+                    data-action="follow"
+                    data-author-id="${escapeHTML(note.authorId)}"
+                >
+                    Follow
+                </button>
+            `;
+        }
     }
 
 
@@ -1017,6 +1277,7 @@ function renderNote(note) {
             String(note.fileType || "").startsWith("image/")
         )
     ) {
+
         attachment = `
             <img
                 class="post-image"
@@ -1025,15 +1286,15 @@ function renderNote(note) {
                 loading="lazy"
             >
         `;
-    }
 
-    else if (
+    } else if (
         fileURL &&
         (
             note.fileType === "pdf" ||
             String(note.fileType || "").includes("pdf")
         )
     ) {
+
         attachment = `
             <div class="pdf-card">
 
@@ -1044,7 +1305,9 @@ function renderNote(note) {
                 <div class="pdf-info">
 
                     <strong>
-                        ${escapeHTML(note.fileName || "Study document")}
+                        ${escapeHTML(
+                            note.fileName || "Study document"
+                        )}
                     </strong>
 
                     <a
@@ -1063,7 +1326,9 @@ function renderNote(note) {
 
 
     const comments = commentsCache.get(note.id) || [];
+
     const commentCount = comments.length;
+
 
     return `
         <article
@@ -1169,10 +1434,175 @@ function renderNote(note) {
 
 
 /* =========================================
+   ACCOUNT ID SEARCH
+   ZNIO-000000
+========================================= */
+
+let accountResults = document.getElementById(
+    "communityAccountResults"
+);
+
+
+if (!accountResults && communitySearch) {
+
+    accountResults = document.createElement("div");
+
+    accountResults.id = "communityAccountResults";
+
+    accountResults.className = "community-account-results";
+
+    accountResults.hidden = true;
+
+    communitySearch.insertAdjacentElement(
+        "afterend",
+        accountResults
+    );
+}
+
+
+async function searchAccountId(value) {
+
+    const id = String(value || "")
+        .toUpperCase()
+        .replace(/\s/g, "");
+
+    const requestVersion = ++accountSearchVersion;
+
+    if (!/^ZNIO-\d{6}$/.test(id)) {
+
+        if (accountResults) {
+            accountResults.hidden = true;
+            accountResults.innerHTML = "";
+        }
+
+        return;
+    }
+
+    if (!accountResults) return;
+
+    accountResults.hidden = false;
+
+    accountResults.innerHTML = `
+        <div class="account-search-message">
+            Searching account...
+        </div>
+    `;
+
+    try {
+
+        const accountSnapshot = await getDoc(
+            doc(db, "accountIds", id)
+        );
+
+        if (requestVersion !== accountSearchVersion) return;
+
+        if (!accountSnapshot.exists()) {
+
+            accountResults.innerHTML = `
+                <div class="account-search-message">
+                    Account not found.
+                </div>
+            `;
+
+            return;
+        }
+
+        const uid = accountSnapshot.data().uid;
+
+        if (!uid) {
+
+            accountResults.innerHTML = `
+                <div class="account-search-message">
+                    Account not found.
+                </div>
+            `;
+
+            return;
+        }
+
+        const profile = await getUserProfile(uid);
+
+        if (requestVersion !== accountSearchVersion) return;
+
+        if (!profile) {
+
+            accountResults.innerHTML = `
+                <div class="account-search-message">
+                    Profile not found.
+                </div>
+            `;
+
+            return;
+        }
+
+        const name = escapeHTML(
+            getProfileName(profile)
+        );
+
+        const avatarURL = safeURL(
+            getProfilePhoto(profile)
+        );
+
+        const avatar = avatarURL
+            ? `
+                <img
+                    src="${avatarURL}"
+                    alt=""
+                >
+            `
+            : escapeHTML(getInitial(name));
+
+        accountResults.innerHTML = `
+            <a
+                class="account-search-result"
+                href="profile.html?user=${encodeURIComponent(uid)}"
+            >
+
+                <div class="account-search-avatar">
+                    ${avatar}
+                </div>
+
+                <div class="account-search-info">
+
+                    <strong>${name}</strong>
+
+                    <small>
+                        ${escapeHTML(profile.accountId || id)}
+                    </small>
+
+                </div>
+
+                <span class="account-search-view">
+                    View
+                </span>
+
+            </a>
+        `;
+
+    } catch (error) {
+
+        console.error(
+            "Account search error:",
+            error
+        );
+
+        if (requestVersion !== accountSearchVersion) return;
+
+        accountResults.innerHTML = `
+            <div class="account-search-message">
+                Could not search account.
+            </div>
+        `;
+    }
+}
+
+
+/* =========================================
    SEARCH + RENDER FEED
 ========================================= */
 
 function renderNotes() {
+
     if (!notesFeed) return;
 
     const searchTerm = (
@@ -1180,22 +1610,18 @@ function renderNotes() {
     ).trim().toLowerCase();
 
 
-    /*
-       Search:
-       - User ID
-       - Note title
-       - Note content
-       - Author name
-       - File name
-    */
-
     const filtered = allNotes.filter(note => {
+
+        const authorProfile =
+            userProfileCache.get(note.authorId) || {};
 
         const searchableText = [
             note.authorId,
             note.title,
             note.content,
             note.authorName,
+            authorProfile.displayName,
+            authorProfile.accountId,
             note.fileName
         ]
         .join(" ")
@@ -1204,9 +1630,6 @@ function renderNotes() {
         return searchableText.includes(searchTerm);
     });
 
-
-    // Firestore query already loads newest first.
-    // No sort selector is needed.
 
     notesFeed.innerHTML = filtered
         .map(renderNote)
@@ -1221,21 +1644,48 @@ function renderNotes() {
 }
 
 
+/* =========================================
+   SEARCH INPUT
+========================================= */
+
 searchInput?.addEventListener("input", () => {
+
     renderNotes();
 
     if (searchClear) {
         searchClear.hidden = !searchInput.value;
     }
+
+    clearTimeout(accountSearchTimer);
+
+    accountSearchTimer = setTimeout(() => {
+
+        searchAccountId(searchInput.value);
+
+    }, 300);
 });
 
 
+/* =========================================
+   SEARCH CLEAR
+========================================= */
+
 searchClear?.addEventListener("click", () => {
+
     if (!searchInput) return;
 
     searchInput.value = "";
 
     searchClear.hidden = true;
+
+    clearTimeout(accountSearchTimer);
+
+    accountSearchVersion++;
+
+    if (accountResults) {
+        accountResults.hidden = true;
+        accountResults.innerHTML = "";
+    }
 
     renderNotes();
 
@@ -1248,6 +1698,7 @@ searchClear?.addEventListener("click", () => {
 ========================================= */
 
 function closeSearch() {
+
     if (!communitySearch || !searchToggle) return;
 
     communitySearch.hidden = true;
@@ -1259,6 +1710,15 @@ function closeSearch() {
         "false"
     );
 
+    clearTimeout(accountSearchTimer);
+
+    accountSearchVersion++;
+
+    if (accountResults) {
+        accountResults.hidden = true;
+        accountResults.innerHTML = "";
+    }
+
     if (searchInput) {
         searchInput.blur();
     }
@@ -1266,13 +1726,17 @@ function closeSearch() {
 
 
 searchToggle?.addEventListener("click", () => {
+
     if (!communitySearch) return;
 
     const opening = communitySearch.hidden;
 
     communitySearch.hidden = !opening;
 
-    searchToggle.classList.toggle("active", opening);
+    searchToggle.classList.toggle(
+        "active",
+        opening
+    );
 
     searchToggle.setAttribute(
         "aria-expanded",
@@ -1280,12 +1744,14 @@ searchToggle?.addEventListener("click", () => {
     );
 
     if (opening) {
+
         closeDesktopMenu();
         closeNotifications();
 
         searchInput?.focus();
 
     } else {
+
         if (searchInput) {
             searchInput.value = "";
         }
@@ -1294,12 +1760,22 @@ searchToggle?.addEventListener("click", () => {
             searchClear.hidden = true;
         }
 
+        clearTimeout(accountSearchTimer);
+
+        accountSearchVersion++;
+
+        if (accountResults) {
+            accountResults.hidden = true;
+            accountResults.innerHTML = "";
+        }
+
         renderNotes();
     }
 });
 
 
 searchInput?.addEventListener("keydown", event => {
+
     if (event.key === "Escape") {
         closeSearch();
     }
@@ -1311,6 +1787,7 @@ searchInput?.addEventListener("keydown", event => {
 ========================================= */
 
 notesFeed?.addEventListener("submit", async event => {
+
     const form = event.target.closest(".comment-form");
 
     if (!form) return;
@@ -1339,6 +1816,7 @@ notesFeed?.addEventListener("submit", async event => {
     submitButton.disabled = true;
 
     try {
+
         await addDoc(
             collection(db, "studyNotes", noteId, "comments"),
             {
@@ -1360,11 +1838,18 @@ notesFeed?.addEventListener("submit", async event => {
         input.value = "";
 
     } catch (error) {
-        console.error("Comment submit error:", error);
 
-        alert("Could not post your comment. Please try again.");
+        console.error(
+            "Comment submit error:",
+            error
+        );
+
+        alert(
+            "Could not post your comment. Please try again."
+        );
 
     } finally {
+
         submitButton.disabled = false;
         input.focus();
     }
@@ -1376,17 +1861,22 @@ notesFeed?.addEventListener("submit", async event => {
 ========================================= */
 
 notesFeed?.addEventListener("click", async event => {
-    const button = event.target.closest("button[data-action]");
+
+    const button = event.target.closest(
+        "button[data-action]"
+    );
 
     if (!button) return;
 
     const action = button.dataset.action;
+
     const id = button.dataset.id;
 
 
     /* FOLLOW */
 
     if (action === "follow") {
+
         const authorId = button.dataset.authorId;
 
         if (!authorId) return;
@@ -1405,6 +1895,7 @@ notesFeed?.addEventListener("click", async event => {
     /* SAVE */
 
     if (action === "save") {
+
         if (!currentUser) {
             alert("Please log in to save posts.");
             return;
@@ -1429,6 +1920,7 @@ notesFeed?.addEventListener("click", async event => {
     /* LIKE */
 
     if (action === "like") {
+
         if (!currentUser) {
             alert("Please log in to like posts.");
             return;
@@ -1443,6 +1935,7 @@ notesFeed?.addEventListener("click", async event => {
         button.disabled = true;
 
         try {
+
             await updateDoc(
                 doc(db, "studyNotes", id),
                 {
@@ -1453,6 +1946,7 @@ notesFeed?.addEventListener("click", async event => {
             );
 
             if (!alreadyLiked) {
+
                 await createNotification({
                     recipientId: note.authorId,
                     type: "like",
@@ -1462,11 +1956,15 @@ notesFeed?.addEventListener("click", async event => {
             }
 
         } catch (error) {
+
             console.error("Like error:", error);
 
-            alert("Could not update like. Please try again.");
+            alert(
+                "Could not update like. Please try again."
+            );
 
         } finally {
+
             button.disabled = false;
         }
 
@@ -1477,17 +1975,22 @@ notesFeed?.addEventListener("click", async event => {
     /* ADVISE / COMMENTS */
 
     if (action === "advise") {
+
         if (openedComments.has(id)) {
+
             openedComments.delete(id);
+
             stopCommentListener(id);
 
         } else {
+
             openedComments.add(id);
         }
 
         renderNotes();
 
         if (openedComments.has(id)) {
+
             const panel = notesFeed.querySelector(
                 `.comments-panel[data-comments-id="${CSS.escape(id)}"]`
             );
@@ -1510,9 +2013,12 @@ onAuthStateChanged(auth, async user => {
     followingIds = new Set();
 
     currentDisplayName = "Zunio Learner";
+
     currentPhotoURL = "";
 
-    // Stop old listeners
+
+    /* STOP OLD LISTENERS */
+
     if (notificationUnsubscribe) {
         notificationUnsubscribe();
         notificationUnsubscribe = null;
@@ -1523,6 +2029,7 @@ onAuthStateChanged(auth, async user => {
         profileUnsubscribe = null;
     }
 
+
     if (user) {
 
         const accountKey = getSavedKey();
@@ -1531,7 +2038,9 @@ onAuthStateChanged(auth, async user => {
         /* MIGRATE SAVED NOTES */
 
         if (localStorage.getItem(accountKey) === null) {
+
             try {
+
                 const old = JSON.parse(
                     localStorage.getItem("zunioSavedNotes") || "[]"
                 );
@@ -1547,6 +2056,7 @@ onAuthStateChanged(auth, async user => {
                 saveSavedNotes(ids);
 
             } catch {
+
                 saveSavedNotes([]);
             }
         }
@@ -1555,12 +2065,19 @@ onAuthStateChanged(auth, async user => {
         /* LOAD PROFILE */
 
         try {
+
             const profileSnapshot = await getDoc(
                 doc(db, "userProfiles", user.uid)
             );
 
             if (profileSnapshot.exists()) {
+
                 const profile = profileSnapshot.data();
+
+                userProfileCache.set(user.uid, {
+                    uid: user.uid,
+                    ...profile
+                });
 
                 currentDisplayName =
                     profile.displayName ||
@@ -1569,7 +2086,10 @@ onAuthStateChanged(auth, async user => {
                     user.email?.split("@")[0] ||
                     "Zunio Learner";
 
-                currentPhotoURL = getProfilePhoto(profile);
+                currentPhotoURL =
+                    getProfilePhoto(profile) ||
+                    user.photoURL ||
+                    "";
 
                 followingIds = new Set(
                     Array.isArray(profile.following)
@@ -1578,6 +2098,7 @@ onAuthStateChanged(auth, async user => {
                 );
 
             } else {
+
                 currentDisplayName =
                     user.displayName ||
                     user.email?.split("@")[0] ||
@@ -1587,7 +2108,11 @@ onAuthStateChanged(auth, async user => {
             }
 
         } catch (error) {
-            console.error("Profile loading error:", error);
+
+            console.error(
+                "Profile loading error:",
+                error
+            );
 
             currentDisplayName =
                 user.displayName ||
@@ -1598,24 +2123,33 @@ onAuthStateChanged(auth, async user => {
         }
 
 
-        /*
-           Listen for profile changes.
-           Avatar updates when profile image changes.
-        */
+        /* =====================================
+           PROFILE REALTIME LISTENER
+        ===================================== */
 
         profileUnsubscribe = onSnapshot(
             doc(db, "userProfiles", user.uid),
 
             snapshot => {
+
                 if (snapshot.exists()) {
+
                     const profile = snapshot.data();
+
+                    userProfileCache.set(user.uid, {
+                        uid: user.uid,
+                        ...profile
+                    });
 
                     currentDisplayName =
                         profile.displayName ||
                         profile.name ||
                         currentDisplayName;
 
-                    currentPhotoURL = getProfilePhoto(profile);
+                    currentPhotoURL =
+                        getProfilePhoto(profile) ||
+                        user.photoURL ||
+                        "";
 
                     followingIds = new Set(
                         Array.isArray(profile.following)
@@ -1624,30 +2158,42 @@ onAuthStateChanged(auth, async user => {
                     );
 
                     updateHeaderAvatar();
+
                     renderNotes();
                 }
             },
 
             error => {
-                console.error("Profile listener error:", error);
+
+                console.error(
+                    "Profile listener error:",
+                    error
+                );
             }
         );
 
 
-        // Load notifications
+        /* LOAD NOTIFICATIONS */
+
         loadNotifications();
 
     } else {
 
-        // Logged out
+        /* LOGGED OUT */
 
         openedComments.clear();
 
-        commentListeners.forEach(unsubscribe => unsubscribe());
+        commentListeners.forEach(unsubscribe => {
+            unsubscribe();
+        });
 
         commentListeners.clear();
 
         commentsCache.clear();
+
+        userProfileCache.clear();
+        userProfileRequests.clear();
+
 
         if (profileUnsubscribe) {
             profileUnsubscribe();
@@ -1659,11 +2205,13 @@ onAuthStateChanged(auth, async user => {
             notificationUnsubscribe = null;
         }
 
+
         if (notificationBadge) {
             notificationBadge.hidden = true;
         }
 
         if (notificationList) {
+
             notificationList.innerHTML = `
                 <div class="notification-empty">
                     Log in to see notifications.
@@ -1693,6 +2241,7 @@ notesUnsubscribe = onSnapshot(
     notesQuery,
 
     snapshot => {
+
         allNotes = snapshot.docs.map(item => ({
             id: item.id,
             ...item.data()
@@ -1701,9 +2250,21 @@ notesUnsubscribe = onSnapshot(
         renderNotes();
 
 
-        // Scroll to shared post
+        /* LOAD NOTE AUTHOR PROFILES */
+
+        preloadUserProfiles(
+            allNotes.map(note => note.authorId)
+        ).then(() => {
+            renderNotes();
+        });
+
+
+        /* SCROLL TO SHARED POST */
+
         if (window.location.hash.startsWith("#note-")) {
+
             requestAnimationFrame(() => {
+
                 document
                     .querySelector(window.location.hash)
                     ?.scrollIntoView({
@@ -1715,13 +2276,18 @@ notesUnsubscribe = onSnapshot(
     },
 
     error => {
-        console.error("Loading community posts failed:", error);
+
+        console.error(
+            "Loading community posts failed:",
+            error
+        );
 
         if (emptyState) {
             emptyState.hidden = true;
         }
 
         if (feedMessage) {
+
             feedMessage.textContent =
                 "Could not load posts. Please check Firebase setup and Firestore rules.";
 
