@@ -1339,21 +1339,22 @@ function renderNote(note) {
 
             <div class="post-header">
 
-                <div class="post-avatar">
-                    ${avatar}
-                </div>
+    <div
+        class="post-creator-link"
+        data-profile-id="${escapeHTML(note.authorId || "")}"
+        style="cursor:pointer;"
+    >
+        <div class="post-avatar">
+            ${avatar}
+        </div>
 
-                <div class="post-author">
+        <div class="post-author">
+            <strong>${author}</strong>
+            <small>${escapeHTML(date)}</small>
+        </div>
+    </div>
 
-                    <strong>${author}</strong>
-
-                    <small>
-                        ${escapeHTML(date)}
-                    </small>
-
-                </div>
-
-                ${followButton}
+    ${followButton}
 
                 <button
                     type="button"
@@ -2295,3 +2296,14 @@ notesUnsubscribe = onSnapshot(
         }
     }
 );
+
+notesFeed?.addEventListener("click", event => {
+    const creator = event.target.closest(".post-creator-link");
+    if (!creator) return;
+
+    const uid = creator.dataset.profileId;
+    if (!uid) return;
+
+    window.location.href =
+        `profile.html?user=${encodeURIComponent(uid)}`;
+});
