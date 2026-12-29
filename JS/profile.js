@@ -1417,27 +1417,30 @@ function formatDate(timestamp) {
 
 /* ==============================================
    NOTE CARD
-   FIXED AVATAR FIELD MAPPING
+   FIXED LIVE PROFILE AVATAR
 ============================================== */
 
 function renderNote(note) {
     const owner =
         currentUser?.uid === note.authorId;
 
-    // Create Note က သိမ်းထားတဲ့ authorAvatar ကို အရင်ဖတ်မယ်
-    // အဟောင်း note တွေအတွက် avatarUrl နဲ့ authorAvatarUrl ကိုပါ စစ်မယ်
-    // ကိုယ့်အဟောင်း note ဖြစ်ပြီး Avatar မပါရင် Profile Avatar ကိုသုံးမယ်
-
+    // ကိုယ့် Note ဖြစ်ရင် လက်ရှိ Profile Avatar ကို အရင်သုံးမယ်
+    // Note ထဲမှာ သိမ်းထားတဲ့ Avatar ကို fallback အဖြစ်ပဲ သုံးမယ်
     const avatarUrl =
-        note.authorAvatar ||
-        note.avatarUrl ||
-        note.authorAvatarUrl ||
-        (
-            note.authorId === viewedUid
-                ? viewedProfile?.avatarUrl
-                : ""
-        ) ||
-        "";
+        note.authorId === viewedUid
+            ? (
+                viewedProfile?.avatarUrl ||
+                note.authorAvatarUrl ||
+                note.authorAvatar ||
+                note.avatarUrl ||
+                ""
+            )
+            : (
+                note.authorAvatarUrl ||
+                note.authorAvatar ||
+                note.avatarUrl ||
+                ""
+            );
 
     const avatar = avatarUrl
         ? `
