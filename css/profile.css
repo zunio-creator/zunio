@@ -1,6 +1,6 @@
+
 /* =========================================
-   ZUNIO PROFILE - RESPONSIVE
-   Desktop Navigation + Mobile Bottom Navigation
+   ZUNIO PROFILE
 ========================================= */
 
 :root {
@@ -27,11 +27,12 @@ html {
 body.profile-page {
     margin: 0;
     min-height: 100vh;
-    padding-bottom: 35px;
+    padding-bottom: 30px;
     overflow-x: hidden;
     background: var(--page-bg);
     color: var(--text);
     font-family: Arial, Helvetica, sans-serif;
+    text-align: left;
 }
 
 body.profile-page button,
@@ -50,7 +51,7 @@ body.profile-page a {
     text-decoration: none;
 }
 
-[hidden] {
+body.profile-page [hidden] {
     display: none !important;
 }
 
@@ -65,10 +66,8 @@ body.profile-page a {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 15px;
-    width: 100%;
     min-height: 66px;
-    padding: 10px max(20px, calc((100% - 1050px) / 2));
+    padding: 10px max(20px, calc((100% - 1050px)/2));
     border-bottom: 1px solid var(--border);
     background: var(--card-bg);
 }
@@ -78,202 +77,67 @@ body.profile-page a {
     font-size: 24px;
     font-weight: 850;
     letter-spacing: -1px;
-    white-space: nowrap;
 }
 
 .profile-topbar .logo span {
     color: var(--accent);
 }
 
-.header-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.header-link {
-    color: var(--muted);
+.back-community {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
     font-size: 13px;
     font-weight: 700;
 }
 
-.header-link:hover {
-    color: var(--accent);
-}
-
-.icon-button {
-    position: relative;
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--card-bg);
-    color: var(--text);
-    font-size: 19px;
-}
-
-.icon-button:hover {
+.back-community:hover {
     border-color: var(--accent);
     color: var(--accent);
 }
 
-.notification-button {
-    font-size: 21px;
-}
-
-#notificationBadge {
-    position: absolute;
-    top: -5px;
-    right: -5px;
-    display: grid;
-    place-items: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 4px;
-    border: 2px solid var(--card-bg);
-    border-radius: 20px;
-    background: #ef4444;
-    color: #fff;
-    font-size: 10px;
-    font-weight: 800;
-}
-
 /* =========================================
-   SEARCH & NOTIFICATION PANELS
-========================================= */
-
-.header-search-panel,
-.notification-panel {
-    position: fixed;
-    top: 74px;
-    right: max(16px, calc((100% - 1050px) / 2));
-    z-index: 150;
-    width: min(420px, calc(100% - 28px));
-    max-height: min(70vh, 520px);
-    overflow-y: auto;
-    padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: 17px;
-    background: var(--card-bg);
-    box-shadow: 0 15px 45px rgba(0,0,0,.13);
-}
-
-.search-form {
-    display: flex;
-    gap: 8px;
-}
-
-.search-form input {
-    flex: 1;
-    min-width: 0;
-}
-
-.search-form .primary-button {
-    flex-shrink: 0;
-}
-
-.notification-panel {
-    width: min(390px, calc(100% - 28px));
-}
-
-.panel-heading,
-.section-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.panel-heading h3 {
-    margin: 0;
-    font-size: 17px;
-}
-
-.notification-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 13px 8px;
-    border-bottom: 1px solid var(--border);
-    border-radius: 8px;
-}
-
-.notification-item.unread {
-    background: var(--soft);
-}
-
-.notification-dot {
-    flex: 0 0 8px;
-    width: 8px;
-    height: 8px;
-    margin-top: 7px;
-    border-radius: 50%;
-    background: transparent;
-}
-
-.notification-item.unread .notification-dot {
-    background: var(--accent);
-}
-
-.notification-item div {
-    min-width: 0;
-}
-
-.notification-item strong {
-    font-size: 13px;
-}
-
-.notification-item p {
-    margin: 4px 0;
-    color: var(--text);
-    font-size: 13px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-}
-
-.notification-item small {
-    color: var(--muted);
-    font-size: 11px;
-}
-
-.notification-empty {
-    padding: 15px 0;
-}
-
-/* =========================================
-   MAIN CONTENT
+   MAIN
 ========================================= */
 
 .profile-container {
     display: grid;
-    gap: 19px;
+    gap: 18px;
     width: min(100% - 32px, 1000px);
     margin: 25px auto;
+    text-align: left;
+}
+
+#profileContent {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+    text-align: left;
 }
 
 .profile-card,
-.section-card {
+.section-card,
+.people-view {
     min-width: 0;
     padding: 23px;
     border: 1px solid var(--border);
     border-radius: 19px;
     background: var(--card-bg);
     box-shadow: var(--shadow);
+    text-align: left;
 }
 
 /* =========================================
-   PROFILE INFORMATION
+   PROFILE
 ========================================= */
 
 .profile-heading {
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     gap: 19px;
     min-width: 0;
+    text-align: left;
 }
 
 .avatar,
@@ -281,6 +145,7 @@ body.profile-page a {
     display: grid;
     flex-shrink: 0;
     place-items: center;
+    overflow: hidden;
     border-radius: 50%;
     background: var(--soft);
     color: var(--accent);
@@ -293,24 +158,34 @@ body.profile-page a {
     font-size: 34px;
 }
 
+.avatar img,
+.mini-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .mini-avatar {
-    width: 44px;
-    height: 44px;
+    width: 45px;
+    height: 45px;
     font-size: 19px;
 }
 
 .profile-details {
     min-width: 0;
+    text-align: left;
 }
 
 .profile-details h1 {
     margin: 0 0 7px;
     font-size: clamp(22px, 4vw, 30px);
     overflow-wrap: anywhere;
+    text-align: left;
 }
 
 .profile-details p {
     margin: 5px 0;
+    text-align: left;
 }
 
 .muted,
@@ -319,11 +194,26 @@ body.profile-page a {
     font-size: 13px;
     line-height: 1.6;
     overflow-wrap: anywhere;
+    text-align: left;
 }
 
-.user-id strong {
+.user-id strong,
+.study-level strong {
     color: var(--text);
-    letter-spacing: .5px;
+}
+
+.study-level {
+    color: var(--muted);
+    font-size: 13px;
+    text-align: left;
+}
+
+.profile-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
 }
 
 .text-button {
@@ -339,13 +229,70 @@ body.profile-page a {
     color: var(--accent-hover);
 }
 
-.profile-details .primary-button {
-    margin-top: 7px;
+.primary-button,
+.secondary-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 41px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 750;
+    transition: .2s;
 }
+
+.primary-button {
+    background: var(--accent);
+    color: #fff;
+}
+
+.primary-button:hover {
+    background: var(--accent-hover);
+}
+
+.primary-button:disabled {
+    cursor: not-allowed;
+    opacity: .6;
+}
+
+.secondary-button {
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+}
+
+.secondary-button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* Following button: yellow text only */
+
+#publicFollowButton.following-button {
+    min-height: auto;
+    padding: 6px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent !important;
+    color: #eab308 !important;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+#publicFollowButton.following-button:hover {
+    background: transparent !important;
+    color: #ca8a04 !important;
+}
+
+/* =========================================
+   STATS
+========================================= */
 
 .profile-stats {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0,1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
     margin-top: 22px;
     padding-top: 19px;
@@ -363,9 +310,10 @@ body.profile-page a {
     border-radius: 13px;
     background: var(--card-bg);
     color: var(--text);
+    text-align: center;
 }
 
-.stat-item:hover {
+button.stat-item:hover {
     border-color: var(--accent);
 }
 
@@ -376,6 +324,7 @@ body.profile-page a {
 .stat-item span {
     color: var(--muted);
     font-size: 12px;
+    text-align: center;
 }
 
 .message {
@@ -385,24 +334,14 @@ body.profile-page a {
     font-size: 13px;
     line-height: 1.5;
     overflow-wrap: anywhere;
+    text-align: left;
 }
 
 /* =========================================
    FORMS
 ========================================= */
 
-.section-card h2 {
-    margin: 0 0 8px;
-    font-size: 20px;
-}
-
-.section-card > .muted {
-    margin-top: 0;
-    margin-bottom: 16px;
-}
-
 .profile-page input,
-.profile-page textarea,
 .profile-page select {
     display: block;
     width: 100%;
@@ -416,122 +355,93 @@ body.profile-page a {
 }
 
 .profile-page input:focus,
-.profile-page textarea:focus,
 .profile-page select:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px rgba(249,115,22,.12);
 }
 
-.profile-page textarea {
-    resize: vertical;
-    line-height: 1.7;
-}
-
-#noteFormElement label,
 .profile-dialog label {
     display: block;
     margin: 14px 0 7px;
     font-size: 13px;
     font-weight: 700;
-}
-
-.primary-button {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 42px;
-    padding: 10px 17px;
-    border: 0;
-    border-radius: 11px;
-    background: var(--accent);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 750;
-    transition: background .2s;
-}
-
-.primary-button:hover {
-    background: var(--accent-hover);
-}
-
-.primary-button:disabled {
-    cursor: not-allowed;
-    opacity: .6;
-}
-
-#noteFormElement .primary-button {
-    margin-top: 15px;
-}
-
-/* =========================================
-   SEARCH RESULTS
-========================================= */
-
-.follow-result-card,
-.follow-person-row {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    margin-top: 13px;
-    padding: 14px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--card-bg);
-}
-
-.found-account-details,
-.follow-person-row > div {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.found-account-details p,
-.follow-person-row p {
-    margin: 4px 0;
-}
-
-.found-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
+    text-align: left;
 }
 
 /* =========================================
    COLLECTIONS
 ========================================= */
 
-.section-heading {
-    margin-bottom: 14px;
+.collection-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
 }
 
-.section-heading h2 {
-    margin-bottom: 3px;
+.collection-heading h2,
+.section-card h2 {
+    margin: 0 0 5px;
+    font-size: 20px;
+    text-align: left;
 }
 
-.section-heading p {
+.collection-heading p {
     margin: 0;
+    text-align: left;
+}
+
+.collection-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.collection-heading-actions .primary-button {
+    min-height: 36px;
+    padding: 8px 12px;
+}
+
+.collection-preview {
+    display: flex;
+    gap: 9px;
+    margin-top: 14px;
+    overflow-x: auto;
+}
+
+.collection-preview-item {
+    flex: 0 0 auto;
+    max-width: 180px;
+    padding: 9px 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--page-bg);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.collection-preview-item:hover {
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 .collection-list {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0,1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 11px;
+    margin-top: 15px;
 }
 
 .collection-card {
     position: relative;
     min-width: 0;
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: 13px;
     background: var(--card-bg);
-    transition: border-color .2s, transform .2s;
-}
-
-.collection-card:hover {
-    border-color: var(--accent);
-    transform: translateY(-2px);
+    text-align: left;
 }
 
 .collection-open {
@@ -540,8 +450,8 @@ body.profile-page a {
     align-items: flex-start;
     gap: 7px;
     width: 100%;
-    min-height: 112px;
-    padding: 14px;
+    min-height: 100px;
+    padding: 13px;
     border: 0;
     border-radius: inherit;
     background: transparent;
@@ -549,68 +459,72 @@ body.profile-page a {
     text-align: left;
 }
 
+.collection-open:hover {
+    color: var(--accent);
+}
+
 .collection-symbol {
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
     background: var(--soft);
     color: var(--accent);
-    font-size: 18px;
 }
 
 .collection-open strong {
     max-width: 100%;
     overflow-wrap: anywhere;
     font-size: 13px;
+    text-align: left;
 }
 
 .collection-open small {
     color: var(--muted);
     font-size: 11px;
+    text-align: left;
 }
 
 .collection-delete {
     position: absolute;
-    top: 7px;
-    right: 7px;
+    top: 6px;
+    right: 6px;
     width: 25px;
     height: 25px;
     border: 0;
     border-radius: 50%;
     background: var(--page-bg);
     color: var(--muted);
-    font-size: 12px;
 }
 
 /* =========================================
    NOTES
 ========================================= */
 
-.notes-heading,
-.people-heading {
+.notes-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    text-align: left;
 }
 
-.notes-heading h2,
-.people-heading h2 {
+.notes-heading h2 {
     margin: 0;
+    text-align: left;
 }
 
 .notes-tabs {
     display: flex;
     gap: 5px;
     padding: 4px;
-    border-radius: 11px;
+    border-radius: 10px;
     background: var(--page-bg);
 }
 
 .notes-tab {
-    padding: 9px 12px;
+    padding: 9px 13px;
     border: 0;
     border-radius: 8px;
     background: transparent;
@@ -625,24 +539,77 @@ body.profile-page a {
     box-shadow: 0 2px 8px rgba(0,0,0,.06);
 }
 
+.clear-filter {
+    margin-top: 12px;
+}
+
 .notes-list {
     display: grid;
-    gap: 13px;
+    gap: 14px;
     margin-top: 17px;
+    overflow: visible;
 }
 
 .note-card {
+    position: relative;
+    z-index: 1;
     min-width: 0;
-    padding: 17px;
+    padding: 18px;
     border: 1px solid var(--border);
     border-radius: 15px;
     background: var(--card-bg);
+    text-align: left;
+}
+
+.note-card.menu-open {
+    z-index: 30;
+}
+
+.note-card:hover {
+    border-color: rgba(249,115,22,.5);
+}
+
+.note-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+}
+
+.note-author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    text-align: left;
+}
+
+.note-author-info {
+    min-width: 0;
+    text-align: left;
+}
+
+.note-author-info strong {
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    text-align: left;
+}
+
+.note-author-info small {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+    text-align: left;
 }
 
 .note-card h3 {
-    margin: 0 0 10px;
+    margin: 15px 0 9px;
     font-size: 17px;
     overflow-wrap: anywhere;
+    text-align: left;
 }
 
 .note-content {
@@ -651,35 +618,66 @@ body.profile-page a {
     line-height: 1.8;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    text-align: left;
 }
 
 .note-meta {
     margin-top: 12px;
     color: var(--muted);
     font-size: 11px;
-    line-height: 1.6;
+    text-align: left;
 }
 
-.note-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 13px;
+.note-menu-wrap {
+    position: relative;
 }
 
-.note-actions button {
-    min-height: 34px;
-    padding: 7px 11px;
+.note-menu-button {
+    display: grid;
+    place-items: center;
+    width: 35px;
+    height: 35px;
     border: 1px solid var(--border);
-    border-radius: 9px;
+    border-radius: 10px;
     background: var(--card-bg);
     color: var(--text);
-    font-size: 12px;
+    font-size: 21px;
 }
 
-.note-actions button:hover {
-    border-color: var(--accent);
+.note-menu {
+    position: absolute;
+    top: 40px;
+    right: 0;
+    z-index: 100;
+    display: grid;
+    gap: 3px;
+    width: 170px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card-bg);
+    box-shadow: 0 10px 30px rgba(0,0,0,.13);
+}
+
+.note-menu button {
+    width: 100%;
+    padding: 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.note-menu button:hover {
+    background: var(--soft);
     color: var(--accent);
+}
+
+.note-menu button.delete-action {
+    color: #dc2626;
 }
 
 .empty-state {
@@ -690,22 +688,135 @@ body.profile-page a {
 }
 
 /* =========================================
+   CONNECTIONS
+========================================= */
+
+.people-view {
+    width: 100%;
+    min-height: 65vh;
+    animation: peopleIn .2s ease;
+    text-align: left;
+}
+
+@keyframes peopleIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.people-view-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    text-align: left;
+}
+
+.people-view-heading h2 {
+    margin: 0 0 5px;
+    text-align: left;
+}
+
+.people-view-heading p {
+    margin: 0;
+    text-align: left;
+}
+
+.people-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.people-column {
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    text-align: left;
+}
+
+.people-column h3 {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 12px;
+    font-size: 15px;
+    text-align: left;
+}
+
+.people-column h3 span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.people-list {
+    display: grid;
+    gap: 9px;
+}
+
+.follow-person-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    text-align: left;
+}
+
+.follow-person-row > div:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.follow-person-row strong {
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    text-align: left;
+}
+
+.follow-person-row p {
+    margin: 4px 0 0;
+    font-size: 11px;
+    text-align: left;
+}
+
+.follow-person-row .text-button {
+    flex: 0 0 auto;
+    padding: 7px 5px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* =========================================
    DIALOGS
 ========================================= */
 
 .profile-dialog {
-    width: min(92%, 430px);
+    width: min(92%, 440px);
     max-height: 85vh;
     overflow-y: auto;
-    padding: 23px;
+    padding: 22px;
     border: 1px solid var(--border);
-    border-radius: 19px;
+    border-radius: 18px;
     background: var(--card-bg);
     color: var(--text);
+    text-align: left;
 }
 
 .profile-dialog::backdrop {
-    background: rgba(15,23,42,.5);
+    background: rgba(15,23,42,.55);
     backdrop-filter: blur(3px);
 }
 
@@ -714,39 +825,80 @@ body.profile-page a {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    margin-bottom: 15px;
 }
 
 .dialog-heading h2 {
     margin: 0;
-}
-
-.settings-row {
-    display: block;
-    width: 100%;
-    margin-top: 9px;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    background: var(--card-bg);
-    color: var(--text);
+    font-size: 19px;
     text-align: left;
 }
 
-.settings-row:hover {
+.icon-button {
+    display: grid;
+    place-items: center;
+    width: 37px;
+    height: 37px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card-bg);
+    color: var(--text);
+}
+
+.full-button {
+    width: 100%;
+    margin-top: 15px;
+}
+
+.avatar-edit-preview {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 15px 0 20px;
+}
+
+.preview-avatar {
+    width: 70px;
+    height: 70px;
+    font-size: 26px;
+}
+
+.avatar-gallery {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.avatar-option {
+    display: grid;
+    place-items: center;
+    gap: 6px;
+    padding: 7px;
+    border: 2px solid var(--border);
+    border-radius: 13px;
+    background: var(--card-bg);
+    color: var(--text);
+}
+
+.avatar-option.selected {
     border-color: var(--accent);
+    background: var(--soft);
 }
 
-.danger-button {
-    color: #dc2626;
+.avatar-option img {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    object-fit: cover;
 }
 
-/* =========================================
-   DESKTOP NAVIGATION
-   Bottom nav hidden on laptop
-========================================= */
-
-.bottom-nav {
-    display: none;
+.avatar-option span {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* =========================================
@@ -755,6 +907,7 @@ body.profile-page a {
 
 html[data-theme="dark"] {
     color-scheme: dark;
+
     --page-bg: #111318;
     --card-bg: #1b1e25;
     --text: #f4f4f5;
@@ -769,51 +922,37 @@ html[data-theme="light"] {
 }
 
 /* =========================================
-   TABLET
+   RESPONSIVE
 ========================================= */
 
 @media (max-width: 760px) {
-    .collection-list {
-        grid-template-columns: repeat(2, minmax(0,1fr));
-    }
-
     .profile-container {
         width: min(100% - 24px, 650px);
     }
-}
 
-/* =========================================
-   MOBILE NAVIGATION
-========================================= */
+    .collection-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
 
 @media (max-width: 520px) {
 
     body.profile-page {
-        padding-bottom: calc(95px + env(safe-area-inset-bottom));
+        padding-bottom: 20px;
     }
 
     .profile-topbar {
         min-height: 58px;
         padding: 9px 13px;
-        gap: 7px;
     }
 
     .profile-topbar .logo {
         font-size: 21px;
     }
 
-    .header-actions {
-        gap: 7px;
-    }
-
-    .header-link {
+    .back-community {
+        padding: 9px 10px;
         font-size: 11px;
-    }
-
-    .icon-button {
-        width: 35px;
-        height: 35px;
-        border-radius: 10px;
     }
 
     .profile-container {
@@ -822,8 +961,13 @@ html[data-theme="light"] {
         gap: 13px;
     }
 
+    #profileContent {
+        gap: 13px;
+    }
+
     .profile-card,
-    .section-card {
+    .section-card,
+    .people-view {
         padding: 15px;
         border-radius: 15px;
     }
@@ -846,7 +990,8 @@ html[data-theme="light"] {
 
     .profile-details p,
     .muted,
-    .user-id {
+    .user-id,
+    .study-level {
         font-size: 12px;
     }
 
@@ -869,50 +1014,31 @@ html[data-theme="light"] {
         text-align: center;
     }
 
-    .section-card h2 {
+    .collection-heading {
+        align-items: flex-start;
+    }
+
+    .collection-heading h2 {
         font-size: 18px;
     }
 
-    .search-form {
-        flex-direction: column;
+    .collection-heading-actions {
+        gap: 9px;
     }
 
-    .search-form .primary-button {
-        width: 100%;
-    }
-
-    .found-actions {
-        width: 100%;
-    }
-
-    .follow-result-card,
-    .follow-person-row {
-        align-items: flex-start;
-        flex-wrap: wrap;
-    }
-
-    .found-actions .primary-button {
-        flex: 1;
+    .collection-heading-actions .primary-button {
+        min-height: 34px;
+        padding: 7px 9px;
+        font-size: 11px;
     }
 
     .collection-list {
-        grid-template-columns: repeat(2, minmax(0,1fr));
         gap: 8px;
     }
 
     .collection-open {
-        min-height: 105px;
-        padding: 11px;
-    }
-
-    .section-heading {
-        align-items: flex-start;
-    }
-
-    .section-heading .primary-button {
-        min-height: 37px;
-        padding: 8px 11px;
-        font-size: 11px;
+        min-height: 92px;
+        padding: 10px;
     }
 
     .notes-heading {
@@ -940,99 +1066,67 @@ html[data-theme="light"] {
         font-size: 13px;
     }
 
+    .people-view-heading {
+        align-items: flex-start;
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    /* Mobile: Followers / Following two columns */
+
+    .people-columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .people-column {
+        padding: 9px;
+    }
+
+    .people-column h3 {
+        font-size: 12px;
+        flex-wrap: wrap;
+    }
+
+    .follow-person-row {
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 6px;
+    }
+
+    .follow-person-row .mini-avatar {
+        width: 29px;
+        height: 29px;
+        font-size: 12px;
+    }
+
+    .follow-person-row > div:nth-child(2) {
+        flex-basis: calc(100% - 38px);
+    }
+
+    .follow-person-row strong {
+        font-size: 11px;
+    }
+
+    .follow-person-row p {
+        font-size: 9px;
+    }
+
+    .follow-person-row .text-button {
+        margin-left: auto;
+        padding: 3px 5px;
+        font-size: 11px;
+    }
+
+    .avatar-gallery {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
     .profile-dialog {
         width: calc(100% - 26px);
         padding: 18px;
     }
-
-    /* Floating bottom navigation */
-
-    .bottom-nav {
-        position: fixed;
-        right: 12px;
-        bottom: calc(10px + env(safe-area-inset-bottom));
-        left: 12px;
-        z-index: 120;
-
-        display: flex;
-        align-items: center;
-        justify-content: space-around;
-        gap: 5px;
-
-        min-height: 67px;
-        padding: 8px 9px;
-
-        border: 1px solid var(--border);
-        border-radius: 20px;
-
-        background: var(--card-bg);
-        box-shadow: 0 8px 30px rgba(0,0,0,.13);
-    }
-
-    .bottom-nav a {
-        position: relative;
-        display: flex;
-        flex: 1;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-
-        min-width: 0;
-        min-height: 49px;
-        padding: 5px 2px;
-
-        border-radius: 13px;
-
-        color: var(--muted);
-        font-size: 10px;
-        font-weight: 650;
-
-        transition: background .2s, color .2s;
-    }
-
-    .bottom-nav a span:first-child {
-        display: grid;
-        place-items: center;
-        width: 28px;
-        height: 25px;
-        font-size: 22px;
-        line-height: 1;
-    }
-
-    .bottom-nav a.active {
-        background: var(--soft);
-        color: var(--accent);
-    }
-
-    .bottom-nav a.active span:first-child {
-        font-weight: 800;
-    }
-
-    .bottom-nav a[href="#noteForm"] {
-        color: var(--accent);
-    }
-
-    .bottom-nav a[href="#noteForm"] span:first-child {
-        width: 31px;
-        height: 31px;
-        border-radius: 10px;
-        background: var(--accent);
-        color: #fff;
-        font-size: 24px;
-    }
-
-    .header-search-panel,
-    .notification-panel {
-        top: 65px;
-        right: 10px;
-        width: calc(100% - 20px);
-    }
 }
-
-/* =========================================
-   SMALL PHONE
-========================================= */
 
 @media (max-width: 360px) {
 
@@ -1040,36 +1134,173 @@ html[data-theme="light"] {
         font-size: 18px;
     }
 
-    .header-actions {
-        gap: 5px;
-    }
-
-    .header-link {
-        display: none;
-    }
-
     .profile-container {
         width: calc(100% - 14px);
     }
 
     .profile-card,
-    .section-card {
+    .section-card,
+    .people-view {
         padding: 12px;
     }
 
-    .bottom-nav {
-        right: 8px;
-        left: 8px;
-        min-height: 63px;
-        padding: 6px;
-        border-radius: 17px;
+    .profile-controls {
+        gap: 8px;
     }
 
-    .bottom-nav a {
-        font-size: 9px;
+    .collection-heading-actions {
+        gap: 6px;
     }
 
-    .collection-open strong {
-        font-size: 12px;
+    .collection-heading-actions .text-button {
+        font-size: 11px;
     }
+
+    .avatar-gallery {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* =========================================
+   FINAL TEXT ALIGNMENT OVERRIDE
+   COMMUNITY STYLE - LEFT ALIGNMENT
+========================================= */
+
+body.profile-page #profileContent,
+body.profile-page #profileContent * {
+    text-align: left;
+}
+
+/* Keep stat cards centered */
+body.profile-page .profile-stats .stat-item,
+body.profile-page .profile-stats .stat-item * {
+    text-align: center;
+}
+
+/* Keep avatar contents centered */
+body.profile-page .avatar,
+body.profile-page .mini-avatar,
+body.profile-page .collection-symbol,
+body.profile-page .avatar-option {
+    text-align: center;
+}
+
+/* Keep menu items left aligned */
+body.profile-page .note-menu,
+body.profile-page .note-menu button {
+    text-align: left;
+}
+
+/* Profile heading */
+body.profile-page .profile-heading {
+    justify-content: flex-start;
+}
+
+body.profile-page .profile-details {
+    text-align: left;
+}
+
+/* Followers / Following */
+body.profile-page .people-columns {
+    text-align: left;
+}
+
+body.profile-page .follow-person-row {
+    justify-content: flex-start;
+}
+
+@media (max-width: 520px) {
+    body.profile-page .profile-heading {
+        align-items: flex-start;
+    }
+
+    body.profile-page .people-columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* FIX NOTE TEXT ALIGNMENT */
+
+body.profile-page .note-card,
+body.profile-page .note-card-header,
+body.profile-page .note-author,
+body.profile-page .note-author-info,
+body.profile-page .note-author-info strong,
+body.profile-page .note-author-info small,
+body.profile-page .note-card h3,
+body.profile-page .note-content,
+body.profile-page .note-meta {
+    text-align: left !important;
+}
+
+/* Note content alignment */
+body.profile-page .note-card {
+    display: block;
+}
+
+body.profile-page .note-card h3,
+body.profile-page .note-content,
+body.profile-page .note-meta {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+/* ==============================================
+   PROFILE NOTE ALIGNMENT FIX
+============================================== */
+
+body.profile-page #myNotesList {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    text-align: left !important;
+}
+
+body.profile-page #myNotesList .profile-note-card {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    text-align: left !important;
+}
+
+body.profile-page #myNotesList .profile-note-header {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    text-align: left !important;
+}
+
+body.profile-page #myNotesList .note-author {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+}
+
+body.profile-page #myNotesList .note-author-info {
+    flex: 1 !important;
+    min-width: 0 !important;
+    text-align: left !important;
+}
+
+body.profile-page #myNotesList .profile-note-title {
+    display: block !important;
+    width: 100% !important;
+    text-align: left !important;
+}
+
+body.profile-page #myNotesList .profile-note-content {
+    display: block !important;
+    width: 100% !important;
+    text-align: left !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+    line-height: 1.8 !important;
+}
+
+body.profile-page #myNotesList .profile-note-meta {
+    display: block !important;
+    width: 100% !important;
+    text-align: left !important;
 }
