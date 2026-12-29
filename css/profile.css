@@ -692,11 +692,13 @@ button.stat-item:hover {
 
 /* Delete button separated from other actions */
 
+/* Delete button */
+
 .note-menu button.delete-action {
-    margin-top: 3px;
-    padding-top: 10px;
-    border-top: 1px solid var(--border);
-    border-radius: 0 0 7px 7px;
+    margin-top: 0;
+    padding-top: 9px;
+    border-top: 0;
+    border-radius: 7px;
     color: #dc2626;
 }
 
