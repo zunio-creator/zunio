@@ -1,17 +1,15 @@
 /* ==============================================
    ZUNIO PROFILE
-   Account ID + Public Profile + Collections
-   Follow + Notifications + Notes
+   GitHub Folder Avatars
+   Profile + Follow + Connections
+   Collections + Notes + Saved Notes
 ============================================== */
 
 import { auth } from "./firebase-config.js";
 
 import {
     onAuthStateChanged,
-    updateProfile,
-    sendPasswordResetEmail,
-    signOut,
-    deleteUser
+    updateProfile
 } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
 
 import {
@@ -30,94 +28,145 @@ import {
     serverTimestamp,
     arrayUnion,
     arrayRemove,
-    runTransaction,
-    orderBy,
-    limit,
-    writeBatch
+    runTransaction
 } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
 
 const db = getFirestore(auth.app);
-const THEME_KEY = "zunioTheme";
+const $ = selector => document.querySelector(selector);
+
 const LEGACY_SAVED_KEY = "zunioSavedNotes";
-const $ = s => document.querySelector(s);
+const THEME_KEY = "zunioTheme";
+
+/* ==============================================
+   GITHUB AVATAR FILES
+============================================== */
+
+const AVATAR_FOLDER = "../images/avatars/";
+
+const AVATAR_FILES = [
+    "Boy Avater.webp",
+    "Girl Avater.webp",
+    "Christmas boy Avater.webp",
+    "Christmas girl Avater.webp",
+    "Myanmar traditional boy.webp",
+    "Myanmar traditional girl.webp"
+];
+
+function getAvatarList() {
+    return AVATAR_FILES.map((file, index) => ({
+        id: file,
+        name: `Avatar ${index + 1}`,
+        imageUrl: AVATAR_FOLDER + file
+    }));
+}
+
+/* ==============================================
+   ELEMENTS
+============================================== */
 
 const el = {
     avatar: $("#profileAvatar"),
     name: $("#profileName"),
     email: $("#profileEmail"),
     accountId: $("#userId"),
-    profileMessage: $("#profileMessage"),
-    notesCount: $("#notesCount"),
+    studyLevel: $("#studyLevel"),
     followers: $("#followersCount"),
     following: $("#followingCount"),
-    noteForm: $("#noteFormElement"),
-    noteTitle: $("#noteTitle"),
-    noteContent: $("#noteContent"),
-    noteCollection: $("#noteCollection"),
-    publish: $("#publishButton"),
-    formMessage: $("#formMessage"),
+    notesCount: $("#notesCount"),
+    profileMessage: $("#profileMessage"),
+
+    profileContent: $("#profileContent"),
+
     notesList: $("#myNotesList"),
     notesEmpty: $("#myNotesEmpty"),
     notesMessage: $("#myNotesMessage"),
     notesHeading: $("#notesHeading"),
-    followForm: $("#followForm"),
-    followInput: $("#followUserId"),
-    followResult: $("#followResult"),
-    peopleSection: $("#peopleSection"),
-    peopleTitle: $("#peopleTitle"),
-    peopleList: $("#peopleList"),
-    settings: $("#settingsDialog"),
-    settingsMessage: $("#settingsMessage"),
-    login: $("#loginButton"),
-    searchPanel: $("#searchPanel"),
-    notificationPanel: $("#notificationPanel"),
-    notificationList: $("#notificationList"),
-    notificationBadge: $("#notificationBadge"),
+    notesTabs: $("#notesTabs"),
+
     collectionList: $("#collectionList"),
+    collectionPreview: $("#collectionPreview"),
     collectionEmpty: $("#collectionEmpty"),
+
+    peopleSection: $("#peopleSection"),
+    followersList: $("#followersList"),
+    followingList: $("#followingList"),
+    peopleFollowersCount: $("#peopleFollowersCount"),
+    peopleFollowingCount: $("#peopleFollowingCount"),
+
+    editDialog: $("#editProfileDialog"),
+    editForm: $("#editProfileForm"),
+    editName: $("#editDisplayName"),
+    editStudyLevel: $("#editStudyLevel"),
+    editMessage: $("#editProfileMessage"),
+    avatarPreview: $("#avatarPreview"),
+
+    avatarDialog: $("#avatarDialog"),
+    avatarGallery: $("#avatarGallery"),
+    avatarMessage: $("#avatarMessage"),
+
     collectionDialog: $("#collectionDialog"),
     collectionForm: $("#collectionForm"),
     collectionName: $("#collectionName"),
     collectionMessage: $("#collectionMessage"),
+
     publicFollow: $("#publicFollowButton")
 };
+
+/* ==============================================
+   STATE
+============================================== */
 
 let currentUser = null;
 let viewedUid = null;
 let viewedProfile = null;
-let isOwner = true;
+let isOwner = false;
+
 let currentTab = "uploaded";
 let selectedCollectionId = null;
+let selectedAvatar = null;
 
 let allNotes = [];
 let savedNotes = [];
 let followingIds = [];
 let collectionsList = [];
+let avatarList = [];
 
 let unsubscribers = [];
 let savedLoadVersion = 0;
-let notificationItems = [];
-let knownNoteLikes = new Map();
+let peopleLoadVersion = 0;
 
-const stopListeners = () => {
-    unsubscribers.forEach(fn => {
-        try { fn(); } catch {}
+/* ==============================================
+   LISTENER MANAGEMENT
+============================================== */
+
+function stopListeners() {
+    unsubscribers.forEach(unsubscribe => {
+        try {
+            unsubscribe();
+        } catch {}
     });
-    unsubscribers = [];
-};
 
-const escapeHTML = value =>
-    String(value ?? "").replace(/[&<>"']/g, c => ({
+    unsubscribers = [];
+}
+
+/* ==============================================
+   HELPERS
+============================================== */
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
         "'": "&#39;"
-    })[c]);
+    })[char]);
+}
 
-function message(node, value, error = false) {
+function showMessage(node, text, error = false) {
     if (!node) return;
-    node.textContent = value;
+
+    node.textContent = text;
     node.style.color = error ? "#dc2626" : "";
 }
 
@@ -138,32 +187,30 @@ function accountIdFormat(id) {
 
 function applyTheme(theme) {
     const value = ["light", "dark", "system"].includes(theme)
-        ? theme : "system";
+        ? theme
+        : "system";
 
     const resolved = value === "system"
-        ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+        ? (
+            matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light"
+        )
         : value;
 
     document.documentElement.dataset.theme = resolved;
-
-    const select = $("#themeSelect");
-    if (select) select.value = value;
 }
 
 applyTheme(localStorage.getItem(THEME_KEY) || "system");
 
-$("#themeSelect")?.addEventListener("change", e => {
-    localStorage.setItem(THEME_KEY, e.target.value);
-    applyTheme(e.target.value);
-});
-
 /* ==============================================
    ACCOUNT ID
-   Permanent ZNIO- + 6 digits
 ============================================== */
 
 function randomAccountId() {
-    const number = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+    const number =
+        crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+
     return `ZNIO-${String(number).padStart(6, "0")}`;
 }
 
@@ -184,7 +231,10 @@ async function ensureAccountId(user) {
                 const profileSnap = await transaction.get(profileRef);
                 const idSnap = await transaction.get(reservationRef);
 
-                if (profileSnap.exists() && profileSnap.data().accountId) {
+                if (
+                    profileSnap.exists() &&
+                    profileSnap.data().accountId
+                ) {
                     return;
                 }
 
@@ -201,7 +251,8 @@ async function ensureAccountId(user) {
                     uid: user.uid,
                     accountId,
                     displayName: user.displayName ||
-                        user.email?.split("@")[0] || "Learner",
+                        user.email?.split("@")[0] ||
+                        "Learner",
                     email: user.email || "",
                     following: [],
                     createdAt: serverTimestamp()
@@ -209,23 +260,31 @@ async function ensureAccountId(user) {
             });
 
             const latest = await getDoc(profileRef);
+
             return latest.data()?.accountId || accountId;
+
         } catch (error) {
-            if (error.message === "ACCOUNT_ID_TAKEN") continue;
+            if (error.message === "ACCOUNT_ID_TAKEN") {
+                continue;
+            }
+
             throw error;
         }
     }
 
-    throw new Error("Could not generate a unique Account ID. Try again.");
+    throw new Error("Could not generate a unique Account ID.");
 }
 
 /* ==============================================
-   PROFILE
+   PROFILE DATA
 ============================================== */
 
 async function getProfile(uid) {
     const snap = await getDoc(doc(db, "userProfiles", uid));
-    return snap.exists() ? { uid: snap.id, ...snap.data() } : null;
+
+    return snap.exists()
+        ? { uid: snap.id, ...snap.data() }
+        : null;
 }
 
 async function ensureProfile(user) {
@@ -236,252 +295,474 @@ async function ensureProfile(user) {
         await setDoc(ref, {
             uid: user.uid,
             displayName: user.displayName ||
-                user.email?.split("@")[0] || "Learner",
+                user.email?.split("@")[0] ||
+                "Learner",
             email: user.email || "",
             following: [],
+            studyLevel: "",
+            avatarId: "",
+            avatarUrl: "",
             createdAt: serverTimestamp()
         });
+
     } else {
         const data = snap.data();
         const patch = {};
 
-        if (!Array.isArray(data.following)) patch.following = [];
+        if (!Array.isArray(data.following)) {
+            patch.following = [];
+        }
+
         if (!data.displayName) {
             patch.displayName = user.displayName ||
-                user.email?.split("@")[0] || "Learner";
+                user.email?.split("@")[0] ||
+                "Learner";
         }
-        if (!data.email && user.email) patch.email = user.email;
 
-        if (Object.keys(patch).length) await updateDoc(ref, patch);
+        if (!data.email && user.email) {
+            patch.email = user.email;
+        }
+
+        if (typeof data.studyLevel !== "string") {
+            patch.studyLevel = "";
+        }
+
+        if (typeof data.avatarUrl !== "string") {
+            patch.avatarUrl = "";
+        }
+
+        if (typeof data.avatarId !== "string") {
+            patch.avatarId = "";
+        }
+
+        if (Object.keys(patch).length) {
+            await updateDoc(ref, patch);
+        }
     }
 
     return ensureAccountId(user);
 }
 
-function renderProfile(profile, user = null) {
-    viewedProfile = profile;
-    viewedUid = profile.uid;
-    isOwner = Boolean(currentUser && currentUser.uid === profile.uid);
+/* ==============================================
+   AVATAR RENDER
+============================================== */
 
-    const name = displayName(profile);
-    el.name.textContent = name;
-    el.email.textContent = isOwner ? (user?.email || profile.email || "") : "";
-    el.accountId.textContent = profile.accountId || "Not assigned";
-    el.avatar.textContent = name.charAt(0).toUpperCase();
+function renderAvatar(node, profile = {}) {
+    if (!node) return;
 
-    $("#editNameButton").hidden = !isOwner;
-    $("#copyUserId").hidden = !isOwner;
-    $("#settingsButton").hidden = !isOwner;
-    $("#loginButton").hidden = Boolean(currentUser);
+    const url = profile.avatarUrl || "";
 
-    el.publicFollow.hidden = isOwner || !currentUser;
-    el.publicFollow.textContent = followingIds.includes(profile.uid)
-        ? "Following" : "Follow";
+    if (url) {
+        node.innerHTML = `
+            <img src="${escapeHTML(url)}" alt="Profile avatar">
+        `;
 
-    $("#showFollowing").hidden = !isOwner;
-    $("#showFollowers").hidden = !isOwner;
+        const img = node.querySelector("img");
 
-    if (!isOwner) {
-        $("#noteForm").hidden = true;
-        $("#collectionSection").querySelector("#createCollectionButton").hidden = true;
-        $("#notesTabs").hidden = true;
-        currentTab = "uploaded";
+        img.onerror = () => {
+            node.textContent =
+                displayName(profile).charAt(0).toUpperCase();
+        };
+
     } else {
-        $("#noteForm").hidden = false;
-        $("#collectionSection").querySelector("#createCollectionButton").hidden = false;
-        $("#notesTabs").hidden = false;
+        node.textContent =
+            displayName(profile).charAt(0).toUpperCase();
     }
 }
 
-async function loadViewedProfile(uid) {
-    const profile = await getProfile(uid);
-    if (!profile) throw new Error("PROFILE_NOT_FOUND");
+/* ==============================================
+   PROFILE RENDER
+============================================== */
 
-    renderProfile(profile, currentUser);
-    await loadPublicNotes(uid);
-    await loadCollections(uid);
-    await refreshViewedCounts(uid);
+function updateFollowButton() {
+    if (!el.publicFollow || !viewedProfile) return;
+
+    const following = followingIds.includes(viewedUid);
+
+    el.publicFollow.hidden = isOwner || !currentUser;
+
+    el.publicFollow.textContent = following
+        ? "Following"
+        : "Follow";
+
+    el.publicFollow.classList.toggle(
+        "following-button",
+        following
+    );
 }
 
-async function editDisplayName() {
+function renderProfile(profile, user = null) {
+    viewedProfile = profile;
+    viewedUid = profile.uid;
+
+    isOwner = Boolean(
+        currentUser &&
+        currentUser.uid === profile.uid
+    );
+
+    el.name.textContent = displayName(profile);
+
+    el.email.textContent = isOwner
+        ? (user?.email || profile.email || "")
+        : "";
+
+    el.accountId.textContent =
+        profile.accountId || "Not assigned";
+
+    el.studyLevel.textContent =
+        profile.studyLevel || "Not set";
+
+    renderAvatar(el.avatar, profile);
+
+    $("#editNameButton").hidden = !isOwner;
+    $("#copyUserId").hidden = !isOwner;
+
+    $("#showFollowers").hidden = !isOwner;
+    $("#showFollowing").hidden = !isOwner;
+
+    $("#createCollectionButton").hidden = !isOwner;
+    $("#notesTabs").hidden = !isOwner;
+
+    updateFollowButton();
+}
+
+/* ==============================================
+   PROFILE EDIT
+============================================== */
+
+$("#editNameButton")?.addEventListener("click", () => {
     if (!currentUser || !isOwner) return;
 
-    const answer = prompt("Enter your display name:", el.name.textContent);
-    if (answer === null) return;
+    el.editName.value = displayName(viewedProfile);
+    el.editStudyLevel.value =
+        viewedProfile.studyLevel || "";
 
-    const name = answer.trim();
+    renderAvatar(el.avatarPreview, viewedProfile);
+
+    el.editDialog.showModal();
+});
+
+el.editForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!currentUser || !isOwner) return;
+
+    const name = el.editName.value.trim();
+    const studyLevel = el.editStudyLevel.value.trim();
+
     if (!name || name.length > 60) {
-        alert("Name must contain 1–60 characters.");
+        showMessage(
+            el.editMessage,
+            "Name must contain 1–60 characters.",
+            true
+        );
         return;
     }
 
     try {
-        await updateProfile(currentUser, { displayName: name });
-        await updateDoc(doc(db, "userProfiles", currentUser.uid), {
-            displayName: name,
-            updatedAt: serverTimestamp()
+        await updateProfile(currentUser, {
+            displayName: name
         });
 
-        el.name.textContent = name;
-        el.avatar.textContent = name.charAt(0).toUpperCase();
-        message(el.profileMessage, "Profile updated.");
+        await updateDoc(
+            doc(db, "userProfiles", currentUser.uid),
+            {
+                displayName: name,
+                studyLevel,
+                updatedAt: serverTimestamp()
+            }
+        );
+
+        viewedProfile = {
+            ...viewedProfile,
+            displayName: name,
+            studyLevel
+        };
+
+        renderProfile(viewedProfile, currentUser);
+
+        el.editDialog.close();
+
+        showMessage(
+            el.profileMessage,
+            "Profile updated."
+        );
+
     } catch (error) {
         console.error(error);
-        message(el.profileMessage, error.message, true);
-    }
-}
 
-$("#editNameButton")?.addEventListener("click", editDisplayName);
-$("#settingsEditName")?.addEventListener("click", editDisplayName);
+        showMessage(
+            el.editMessage,
+            error.message,
+            true
+        );
+    }
+});
 
 /* ==============================================
-   SEARCH BY ZNIO ACCOUNT ID
+   GITHUB AVATAR LIBRARY
+============================================== */
+
+async function loadAvatarLibrary() {
+    if (!el.avatarGallery) return;
+
+    el.avatarGallery.innerHTML =
+        '<p class="muted">Loading avatars...</p>';
+
+    avatarList = getAvatarList();
+
+    renderAvatarGallery();
+
+    const images = el.avatarGallery.querySelectorAll("img");
+
+    images.forEach(img => {
+        img.onerror = () => {
+            img.closest(".avatar-option")?.remove();
+        };
+    });
+}
+
+function renderAvatarGallery() {
+    if (!el.avatarGallery) return;
+
+    el.avatarGallery.innerHTML = avatarList.map(avatar => `
+        <button type="button"
+                class="avatar-option ${
+                    selectedAvatar?.id === avatar.id
+                        ? "selected"
+                        : ""
+                }"
+                data-avatar-id="${escapeHTML(avatar.id)}">
+
+            <img src="${escapeHTML(avatar.imageUrl)}"
+                 alt="${escapeHTML(avatar.name)}"
+                 loading="lazy">
+
+            <span>${escapeHTML(avatar.name)}</span>
+        </button>
+    `).join("");
+}
+
+/* Open Avatar Gallery */
+
+$("#chooseAvatarButton")?.addEventListener(
+    "click",
+    async () => {
+        if (!currentUser || !isOwner) return;
+
+        avatarList = getAvatarList();
+
+        selectedAvatar = avatarList.find(
+            avatar =>
+                avatar.imageUrl === viewedProfile?.avatarUrl ||
+                avatar.id === viewedProfile?.avatarId
+        ) || null;
+
+        el.avatarDialog.showModal();
+
+        await loadAvatarLibrary();
+    }
+);
+
+/* Select Avatar */
+
+el.avatarGallery?.addEventListener("click", event => {
+    const button = event.target.closest("[data-avatar-id]");
+
+    if (!button) return;
+
+    selectedAvatar = avatarList.find(
+        avatar => avatar.id === button.dataset.avatarId
+    );
+
+    renderAvatarGallery();
+});
+
+/* Save Avatar */
+
+$("#confirmAvatarButton")?.addEventListener(
+    "click",
+    async () => {
+        if (!currentUser || !isOwner) return;
+
+        if (!selectedAvatar) {
+            showMessage(
+                el.avatarMessage,
+                "Please select an avatar.",
+                true
+            );
+            return;
+        }
+
+        const confirmButton = $("#confirmAvatarButton");
+
+        try {
+            confirmButton.disabled = true;
+            confirmButton.textContent = "Saving...";
+
+            await updateDoc(
+                doc(db, "userProfiles", currentUser.uid),
+                {
+                    avatarId: selectedAvatar.id,
+                    avatarUrl: selectedAvatar.imageUrl,
+                    updatedAt: serverTimestamp()
+                }
+            );
+
+            viewedProfile = {
+                ...viewedProfile,
+                avatarId: selectedAvatar.id,
+                avatarUrl: selectedAvatar.imageUrl
+            };
+
+            renderAvatar(el.avatar, viewedProfile);
+            renderAvatar(el.avatarPreview, viewedProfile);
+
+            el.avatarDialog.close();
+
+            showMessage(
+                el.editMessage,
+                "Avatar updated successfully."
+            );
+
+            showMessage(
+                el.profileMessage,
+                "Profile avatar updated."
+            );
+
+        } catch (error) {
+            console.error("Avatar save error:", error);
+
+            showMessage(
+                el.avatarMessage,
+                "Could not save avatar. Check Firestore Rules.",
+                true
+            );
+
+        } finally {
+            confirmButton.disabled = false;
+            confirmButton.textContent = "Use Selected Avatar";
+        }
+    }
+);
+
+/* ==============================================
+   SEARCH ACCOUNT ID
 ============================================== */
 
 async function findByAccountId(value) {
     const id = accountIdFormat(value);
 
     if (!/^ZNIO-\d{6}$/.test(id)) {
-        throw new Error("Enter a valid ID, e.g. ZNIO-482731");
+        throw new Error(
+            "Enter a valid Account ID, e.g. ZNIO-482731"
+        );
     }
 
-    const reservation = await getDoc(doc(db, "accountIds", id));
-    if (!reservation.exists()) return null;
+    const snap = await getDoc(
+        doc(db, "accountIds", id)
+    );
 
-    return getProfile(reservation.data().uid);
+    if (!snap.exists()) return null;
+
+    return getProfile(snap.data().uid);
 }
-
-function renderFoundAccount(profile) {
-    if (!profile) return;
-
-    const mine = profile.uid === currentUser?.uid;
-    const following = followingIds.includes(profile.uid);
-
-    el.followResult.innerHTML = `
-        <article class="follow-result-card">
-            <div class="mini-avatar">${escapeHTML(displayName(profile).charAt(0).toUpperCase())}</div>
-            <div class="found-account-details">
-                <strong>${escapeHTML(displayName(profile))}</strong>
-                <p class="muted">${escapeHTML(profile.accountId || "")}</p>
-            </div>
-            <div class="found-actions">
-                <button class="text-button" type="button" data-open-profile="${escapeHTML(profile.uid)}">
-                    View Profile
-                </button>
-                ${mine ? "" : `
-                    <button class="primary-button" type="button" id="searchFollowButton">
-                        ${following ? "Unfollow" : "Follow"}
-                    </button>
-                `}
-            </div>
-        </article>
-    `;
-
-    $("#searchFollowButton")?.addEventListener("click", async e => {
-        e.currentTarget.disabled = true;
-        try {
-            await toggleFollow(profile.uid);
-            renderFoundAccount(profile);
-        } catch (error) {
-            alert(error.message);
-        }
-    });
-
-    el.followResult.querySelector("[data-open-profile]")?.addEventListener("click", () => {
-        location.href = `profile.html?user=${encodeURIComponent(profile.uid)}`;
-    });
-}
-
-el.followForm?.addEventListener("submit", async e => {
-    e.preventDefault();
-    if (!currentUser) {
-        message(el.followResult, "Please log in first.", true);
-        return;
-    }
-
-    el.followResult.textContent = "Searching...";
-
-    try {
-        const profile = await findByAccountId(el.followInput.value);
-        if (!profile) {
-            el.followResult.textContent = "Account not found.";
-            return;
-        }
-        renderFoundAccount(profile);
-    } catch (error) {
-        el.followResult.textContent = error.message || "Search failed.";
-    }
-});
-
-$("#searchToggle")?.addEventListener("click", () => {
-    el.searchPanel.hidden = !el.searchPanel.hidden;
-    if (!el.searchPanel.hidden) el.followInput.focus();
-    else el.followResult.innerHTML = "";
-});
-
-document.addEventListener("keydown", e => {
-    if (e.key === "Escape") {
-        el.searchPanel.hidden = true;
-        el.notificationPanel.hidden = true;
-    }
-});
 
 /* ==============================================
-   FOLLOW + FOLLOW NOTIFICATION
+   FOLLOW SYSTEM
 ============================================== */
 
 async function createNotification(recipientId, data) {
-    if (!recipientId || recipientId === currentUser?.uid) return;
+    if (
+        !recipientId ||
+        recipientId === currentUser?.uid
+    ) {
+        return;
+    }
 
-    await addDoc(collection(db, "notifications"), {
-        recipientId,
-        actorId: currentUser.uid,
-        actorName: el.name.textContent || "Learner",
-        ...data,
-        read: false,
-        createdAt: serverTimestamp()
-    });
+    const actorProfile = await getProfile(currentUser.uid);
+
+    await addDoc(
+        collection(db, "notifications"),
+        {
+            recipientId,
+            actorId: currentUser.uid,
+            actorName: displayName(actorProfile || {}),
+            ...data,
+            read: false,
+            createdAt: serverTimestamp()
+        }
+    );
 }
 
 async function toggleFollow(targetUid) {
-    if (!currentUser || targetUid === currentUser.uid) return;
+    if (
+        !currentUser ||
+        targetUid === currentUser.uid
+    ) {
+        return;
+    }
 
-    const ownRef = doc(db, "userProfiles", currentUser.uid);
-    const targetRef = doc(db, "userProfiles", targetUid);
-    const wasFollowing = followingIds.includes(targetUid);
+    const ownRef = doc(
+        db,
+        "userProfiles",
+        currentUser.uid
+    );
+
+    const wasFollowing =
+        followingIds.includes(targetUid);
 
     if (wasFollowing) {
         await updateDoc(ownRef, {
             following: arrayRemove(targetUid)
         });
-        followingIds = followingIds.filter(id => id !== targetUid);
+
+        followingIds = followingIds.filter(
+            id => id !== targetUid
+        );
+
     } else {
         await updateDoc(ownRef, {
             following: arrayUnion(targetUid)
         });
-        followingIds = [...new Set([...followingIds, targetUid])];
+
+        followingIds = [
+            ...new Set([
+                ...followingIds,
+                targetUid
+            ])
+        ];
 
         await createNotification(targetUid, {
             type: "follow",
-            text: `${el.name.textContent} started following you.`
+            text: `${displayName(await getProfile(currentUser.uid) || {})} started following you.`
         });
     }
 
-    if (viewedProfile?.uid === targetUid) {
-        el.publicFollow.textContent = followingIds.includes(targetUid)
-            ? "Following" : "Follow";
-    }
+    updateFollowButton();
 
     await refreshViewedCounts(viewedUid);
+
     return !wasFollowing;
 }
 
 el.publicFollow?.addEventListener("click", async () => {
+    if (!viewedUid) return;
+
     try {
+        el.publicFollow.disabled = true;
+
         await toggleFollow(viewedUid);
+
     } catch (error) {
-        alert("Could not update Follow. Check Firestore Rules.");
         console.error(error);
+
+        alert(
+            "Could not update Follow. Check Firestore Rules."
+        );
+
+    } finally {
+        el.publicFollow.disabled = false;
     }
 });
 
@@ -490,17 +771,23 @@ async function refreshViewedCounts(uid) {
 
     try {
         const profile = await getProfile(uid);
-        if (!profile) return;
 
-        const followers = await getDocs(query(
-            collection(db, "userProfiles"),
-            where("following", "array-contains", uid)
-        ));
+        if (!profile || viewedUid !== uid) return;
+
+        const followers = await getDocs(
+            query(
+                collection(db, "userProfiles"),
+                where("following", "array-contains", uid)
+            )
+        );
 
         if (viewedUid !== uid) return;
 
         el.followers.textContent = followers.size;
-        el.following.textContent = (profile.following || []).length;
+
+        el.following.textContent =
+            (profile.following || []).length;
+
     } catch (error) {
         console.error("Follow counts:", error);
     }
@@ -510,195 +797,530 @@ async function refreshViewedCounts(uid) {
    FOLLOWERS / FOLLOWING
 ============================================== */
 
-async function openPeople(type) {
+async function renderPeopleRow(profile) {
+    const avatar = profile.avatarUrl
+        ? `
+            <img src="${escapeHTML(profile.avatarUrl)}"
+                 alt=""
+                 loading="lazy">
+          `
+        : escapeHTML(
+            displayName(profile).charAt(0).toUpperCase()
+        );
+
+    return `
+        <article class="follow-person-row">
+
+            <div class="mini-avatar">
+                ${avatar}
+            </div>
+
+            <div class="follow-person-info">
+                <strong>
+                    ${escapeHTML(displayName(profile))}
+                </strong>
+
+                <p class="muted">
+                    ${escapeHTML(profile.accountId || "")}
+                </p>
+            </div>
+
+            <button class="text-button"
+                    type="button"
+                    data-view-person="${escapeHTML(profile.uid)}">
+                View
+            </button>
+
+        </article>
+    `;
+}
+
+async function openPeople() {
     if (!currentUser || !isOwner) return;
+    if (!el.peopleSection) return;
+
+    const version = ++peopleLoadVersion;
+
+    if (el.profileContent) {
+        el.profileContent.hidden = true;
+    }
 
     el.peopleSection.hidden = false;
-    el.peopleTitle.textContent = type === "followers" ? "Followers" : "Following";
-    el.peopleList.innerHTML = '<p class="muted">Loading...</p>';
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+    el.followersList.innerHTML =
+        '<p class="muted">Loading...</p>';
+
+    el.followingList.innerHTML =
+        '<p class="muted">Loading...</p>';
 
     try {
-        let profiles = [];
+        const [followersSnap, followingProfiles] =
+            await Promise.all([
 
-        if (type === "following") {
-            profiles = await Promise.all(followingIds.map(getProfile));
-        } else {
-            const snap = await getDocs(query(
-                collection(db, "userProfiles"),
-                where("following", "array-contains", currentUser.uid)
-            ));
-            profiles = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+                getDocs(
+                    query(
+                        collection(db, "userProfiles"),
+                        where(
+                            "following",
+                            "array-contains",
+                            currentUser.uid
+                        )
+                    )
+                ),
+
+                Promise.all(
+                    followingIds.map(getProfile)
+                )
+            ]);
+
+        if (version !== peopleLoadVersion) return;
+
+        const followers = followersSnap.docs.map(d => ({
+            uid: d.id,
+            ...d.data()
+        }));
+
+        const validFollowing =
+            followingProfiles.filter(Boolean);
+
+        if (el.peopleFollowersCount) {
+            el.peopleFollowersCount.textContent =
+                followers.length;
         }
 
-        el.peopleList.innerHTML = profiles.filter(Boolean).map(p => `
-            <article class="follow-person-row">
-                <div>
-                    <strong>${escapeHTML(displayName(p))}</strong>
-                    <p class="muted">${escapeHTML(p.accountId || "")}</p>
-                </div>
-                <button class="text-button" type="button"
-                        data-view-person="${escapeHTML(p.uid)}">View</button>
-            </article>
-        `).join("") || '<p class="muted">No accounts to show.</p>';
+        if (el.peopleFollowingCount) {
+            el.peopleFollowingCount.textContent =
+                validFollowing.length;
+        }
 
-        el.peopleList.querySelectorAll("[data-view-person]").forEach(btn => {
-            btn.addEventListener("click", () => {
-                location.href = `profile.html?user=${encodeURIComponent(btn.dataset.viewPerson)}`;
-            });
-        });
+        el.followersList.innerHTML = followers.length
+            ? (
+                await Promise.all(
+                    followers.map(renderPeopleRow)
+                )
+            ).join("")
+            : '<p class="muted">No followers yet.</p>';
+
+        el.followingList.innerHTML = validFollowing.length
+            ? (
+                await Promise.all(
+                    validFollowing.map(renderPeopleRow)
+                )
+            ).join("")
+            : '<p class="muted">Not following anyone yet.</p>';
+
     } catch (error) {
-        console.error(error);
-        el.peopleList.textContent = "Unable to load accounts.";
+        console.error("Connections:", error);
+
+        if (version !== peopleLoadVersion) return;
+
+        el.followersList.textContent =
+            "Unable to load followers.";
+
+        el.followingList.textContent =
+            "Unable to load following.";
     }
 }
 
-$("#showFollowers")?.addEventListener("click", () => openPeople("followers"));
-$("#showFollowing")?.addEventListener("click", () => openPeople("following"));
-$("#closePeople")?.addEventListener("click", () => {
-    el.peopleSection.hidden = true;
+function closePeople() {
+    peopleLoadVersion++;
+
+    if (el.peopleSection) {
+        el.peopleSection.hidden = true;
+    }
+
+    if (el.profileContent) {
+        el.profileContent.hidden = false;
+    }
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+$("#showFollowers")?.addEventListener(
+    "click",
+    openPeople
+);
+
+$("#showFollowing")?.addEventListener(
+    "click",
+    openPeople
+);
+
+$("#closePeople")?.addEventListener(
+    "click",
+    closePeople
+);
+
+/* View Public Profile */
+
+document.addEventListener("click", event => {
+    const button = event.target.closest(
+        "[data-view-person]"
+    );
+
+    if (!button) return;
+
+    const uid = button.dataset.viewPerson;
+
+    if (!uid) return;
+
+    location.href =
+        `profile.html?user=${encodeURIComponent(uid)}`;
 });
 
 /* ==============================================
    COLLECTIONS
-   userProfiles/{uid}/collections/{collectionId}
 ============================================== */
 
 async function loadCollections(uid) {
-    const snap = await getDocs(collection(db, "userProfiles", uid, "collections"));
+    const snap = await getDocs(
+        collection(
+            db,
+            "userProfiles",
+            uid,
+            "collections"
+        )
+    );
 
     if (viewedUid !== uid) return;
 
-    collectionsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    collectionsList = snap.docs.map(d => ({
+        id: d.id,
+        ...d.data()
+    }));
 
-    el.collectionList.innerHTML = collectionsList.map(c => `
-        <article class="collection-card">
-            <button class="collection-open" type="button"
-                    data-collection-id="${escapeHTML(c.id)}">
-                <span class="collection-symbol">▤</span>
-                <strong>${escapeHTML(c.name)}</strong>
-                <small>Open collection</small>
-            </button>
-            ${isOwner ? `
-                <button class="collection-delete" type="button"
-                        data-delete-collection="${escapeHTML(c.id)}"
-                        aria-label="Delete collection">✕</button>
-            ` : ""}
-        </article>
-    `).join("");
-
-    el.collectionEmpty.hidden = collectionsList.length > 0;
-
-    if (isOwner) {
-        el.noteCollection.innerHTML =
-            '<option value="">No collection</option>' +
-            collectionsList.map(c =>
-                `<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>`
-            ).join("");
-    }
+    renderCollections();
 }
 
-$("#createCollectionButton")?.addEventListener("click", () => {
-    el.collectionName.value = "";
-    el.collectionDialog.showModal();
-});
-
-document.querySelectorAll("[data-close-dialog]").forEach(btn => {
-    btn.addEventListener("click", () => {
-        document.getElementById(btn.dataset.closeDialog)?.close();
-    });
-});
-
-el.collectionForm?.addEventListener("submit", async e => {
-    e.preventDefault();
-    if (!currentUser || !isOwner) return;
-
-    const name = el.collectionName.value.trim();
-    if (!name || name.length > 50) return;
-
-    try {
-        await addDoc(collection(db, "userProfiles", currentUser.uid, "collections"), {
-            name,
-            ownerId: currentUser.uid,
-            createdAt: serverTimestamp()
-        });
-
-        el.collectionDialog.close();
-        message(el.profileMessage, "Collection created.");
-        await loadCollections(currentUser.uid);
-    } catch (error) {
-        console.error(error);
-        message(el.collectionMessage, "Could not create collection.", true);
-    }
-});
-
-el.collectionList?.addEventListener("click", async e => {
-    const open = e.target.closest("[data-collection-id]");
-    const del = e.target.closest("[data-delete-collection]");
-
-    if (del && isOwner) {
-        const id = del.dataset.deleteCollection;
-        const item = collectionsList.find(c => c.id === id);
-        if (!confirm(`Delete collection "${item?.name || ""}"? Notes will remain.`)) return;
-
-        try {
-            await deleteDoc(doc(db, "userProfiles", currentUser.uid, "collections", id));
-            await loadCollections(currentUser.uid);
-        } catch (error) {
-            alert("Could not delete collection.");
-        }
+function renderCollections() {
+    if (!el.collectionPreview || !el.collectionList) {
         return;
     }
 
-    if (open) {
-        selectedCollectionId = open.dataset.collectionId;
-        const collectionItem = collectionsList.find(c => c.id === selectedCollectionId);
-        currentTab = "uploaded";
-        document.querySelectorAll(".notes-tab").forEach(t =>
-            t.classList.toggle("active", t.dataset.tab === "uploaded")
+    const previewItems =
+        collectionsList.slice(0, 3);
+
+    el.collectionPreview.innerHTML =
+        previewItems.map(item => `
+            <button class="collection-preview-item"
+                    type="button"
+                    data-collection-id="${escapeHTML(item.id)}">
+                ▤ ${escapeHTML(item.name)}
+            </button>
+        `).join("");
+
+    el.collectionList.innerHTML =
+        collectionsList.map(item => `
+            <article class="collection-card">
+
+                <button class="collection-open"
+                        type="button"
+                        data-collection-id="${escapeHTML(item.id)}">
+
+                    <span class="collection-symbol">▤</span>
+
+                    <strong>
+                        ${escapeHTML(item.name)}
+                    </strong>
+
+                    <small>Open collection</small>
+
+                </button>
+
+                ${isOwner ? `
+                    <button class="collection-delete"
+                            type="button"
+                            data-delete-collection="${escapeHTML(item.id)}"
+                            aria-label="Delete collection">
+                        ✕
+                    </button>
+                ` : ""}
+
+            </article>
+        `).join("");
+
+    el.collectionEmpty.hidden =
+        collectionsList.length > 0;
+}
+
+$("#viewCollectionsButton")?.addEventListener(
+    "click",
+    () => {
+        const opening = el.collectionList.hidden;
+
+        el.collectionList.hidden = !opening;
+        el.collectionPreview.hidden = opening;
+
+        $("#viewCollectionsButton").textContent =
+            opening ? "Hide" : "View";
+    }
+);
+
+$("#createCollectionButton")?.addEventListener(
+    "click",
+    () => {
+        if (!currentUser || !isOwner) return;
+
+        el.collectionName.value = "";
+
+        el.collectionDialog.showModal();
+    }
+);
+
+el.collectionForm?.addEventListener(
+    "submit",
+    async event => {
+        event.preventDefault();
+
+        if (!currentUser || !isOwner) return;
+
+        const name = el.collectionName.value.trim();
+
+        if (!name || name.length > 50) return;
+
+        try {
+            await addDoc(
+                collection(
+                    db,
+                    "userProfiles",
+                    currentUser.uid,
+                    "collections"
+                ),
+                {
+                    name,
+                    ownerId: currentUser.uid,
+                    createdAt: serverTimestamp()
+                }
+            );
+
+            el.collectionDialog.close();
+
+            await loadCollections(currentUser.uid);
+
+            showMessage(
+                el.profileMessage,
+                "Collection created."
+            );
+
+        } catch (error) {
+            console.error(error);
+
+            showMessage(
+                el.collectionMessage,
+                "Could not create collection.",
+                true
+            );
+        }
+    }
+);
+
+async function openCollection(id) {
+    const item = collectionsList.find(
+        c => c.id === id
+    );
+
+    if (!item || !viewedUid) return;
+
+    selectedCollectionId = id;
+    currentTab = "uploaded";
+
+    document.querySelectorAll(".notes-tab").forEach(tab => {
+        tab.classList.toggle(
+            "active",
+            tab.dataset.tab === "uploaded"
+        );
+    });
+
+    try {
+        const snap = await getDocs(
+            query(
+                collection(db, "studyNotes"),
+                where("authorId", "==", viewedUid),
+                where("collectionId", "==", id)
+            )
         );
 
-        const snap = await getDocs(query(
-            collection(db, "studyNotes"),
-            where("authorId", "==", viewedUid),
-            where("collectionId", "==", selectedCollectionId)
-        ));
+        allNotes = snap.docs.map(d => ({
+            id: d.id,
+            ...d.data()
+        }));
 
-        allNotes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        el.notesHeading.textContent = collectionItem?.name || "Collection";
+        el.notesHeading.textContent = item.name;
+
+        $("#clearCollectionFilter").hidden = false;
+
         renderNotes();
-        document.querySelector(".notes-heading").scrollIntoView({ behavior: "smooth" });
+
+        $(".notes-heading")?.scrollIntoView({
+            behavior: "smooth"
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        showMessage(
+            el.notesMessage,
+            "Could not load this collection.",
+            true
+        );
     }
-});
+}
+
+el.collectionList?.addEventListener(
+    "click",
+    async event => {
+        const del = event.target.closest(
+            "[data-delete-collection]"
+        );
+
+        const open = event.target.closest(
+            "[data-collection-id]"
+        );
+
+        if (del && isOwner && currentUser) {
+            const id = del.dataset.deleteCollection;
+
+            const item = collectionsList.find(
+                c => c.id === id
+            );
+
+            if (!confirm(
+                `Delete collection "${item?.name || ""}"? Notes will remain.`
+            )) {
+                return;
+            }
+
+            try {
+                await deleteDoc(
+                    doc(
+                        db,
+                        "userProfiles",
+                        currentUser.uid,
+                        "collections",
+                        id
+                    )
+                );
+
+                if (selectedCollectionId === id) {
+                    selectedCollectionId = null;
+
+                    await loadPublicNotes(viewedUid);
+                }
+
+                await loadCollections(currentUser.uid);
+
+            } catch (error) {
+                console.error(error);
+
+                alert("Could not delete collection.");
+            }
+
+            return;
+        }
+
+        if (open) {
+            await openCollection(
+                open.dataset.collectionId
+            );
+        }
+    }
+);
+
+el.collectionPreview?.addEventListener(
+    "click",
+    async event => {
+        const open = event.target.closest(
+            "[data-collection-id]"
+        );
+
+        if (open) {
+            await openCollection(
+                open.dataset.collectionId
+            );
+        }
+    }
+);
+
+$("#clearCollectionFilter")?.addEventListener(
+    "click",
+    async () => {
+        selectedCollectionId = null;
+
+        $("#clearCollectionFilter").hidden = true;
+
+        await loadPublicNotes(viewedUid);
+
+        el.notesHeading.textContent = isOwner
+            ? "My Notes"
+            : `${displayName(viewedProfile)}'s Notes`;
+    }
+);
 
 /* ==============================================
    SAVED NOTES
 ============================================== */
 
 function savedKey() {
-    return currentUser ? `zunioSavedNotes_${currentUser.uid}` : null;
+    return currentUser
+        ? `zunioSavedNotes_${currentUser.uid}`
+        : null;
 }
 
 function normalizeSavedIds(value) {
     if (!Array.isArray(value)) return [];
-    return [...new Set(value.map(v =>
-        typeof v === "string" ? v : v?.id
-    ).filter(v => typeof v === "string" && v))];
+
+    return [
+        ...new Set(
+            value.map(v =>
+                typeof v === "string"
+                    ? v
+                    : v?.id
+            ).filter(v =>
+                typeof v === "string" && v
+            )
+        )
+    ];
 }
 
 function getSavedIds() {
     const key = savedKey();
+
     if (!key) return [];
 
     try {
         const raw = localStorage.getItem(key);
-        if (raw !== null) return normalizeSavedIds(JSON.parse(raw));
 
-        const legacy = normalizeSavedIds(JSON.parse(
-            localStorage.getItem(LEGACY_SAVED_KEY) || "[]"
-        ));
+        if (raw !== null) {
+            return normalizeSavedIds(
+                JSON.parse(raw)
+            );
+        }
 
-        if (legacy.length) localStorage.setItem(key, JSON.stringify(legacy));
+        const legacy = normalizeSavedIds(
+            JSON.parse(
+                localStorage.getItem(
+                    LEGACY_SAVED_KEY
+                ) || "[]"
+            )
+        );
+
+        if (legacy.length) {
+            localStorage.setItem(
+                key,
+                JSON.stringify(legacy)
+            );
+        }
+
         return legacy;
+
     } catch {
         return [];
     }
@@ -710,13 +1332,21 @@ function isSaved(id) {
 
 function toggleSaved(id) {
     const key = savedKey();
+
     if (!key) return false;
 
     const ids = getSavedIds();
     const exists = ids.includes(id);
-    const next = exists ? ids.filter(x => x !== id) : [...ids, id];
 
-    localStorage.setItem(key, JSON.stringify(next));
+    const next = exists
+        ? ids.filter(item => item !== id)
+        : [...ids, id];
+
+    localStorage.setItem(
+        key,
+        JSON.stringify(next)
+    );
+
     return !exists;
 }
 
@@ -727,21 +1357,40 @@ async function loadSavedNotes() {
     const version = ++savedLoadVersion;
     const ids = getSavedIds();
 
-    const result = await Promise.all(ids.map(async id => {
-        try {
-            const snap = await getDoc(doc(db, "studyNotes", id));
-            return snap.exists() ? { id: snap.id, ...snap.data() } : null;
-        } catch {
-            return null;
-        }
-    }));
+    const result = await Promise.all(
+        ids.map(async id => {
+            try {
+                const snap = await getDoc(
+                    doc(db, "studyNotes", id)
+                );
 
-    if (currentUser?.uid !== uid || version !== savedLoadVersion) return;
+                return snap.exists()
+                    ? {
+                        id: snap.id,
+                        ...snap.data()
+                    }
+                    : null;
+
+            } catch {
+                return null;
+            }
+        })
+    );
+
+    if (
+        currentUser?.uid !== uid ||
+        version !== savedLoadVersion
+    ) {
+        return;
+    }
 
     savedNotes = result.filter(Boolean);
+
     localStorage.setItem(
         `zunioSavedNotes_${uid}`,
-        JSON.stringify(savedNotes.map(n => n.id))
+        JSON.stringify(
+            savedNotes.map(note => note.id)
+        )
     );
 
     renderNotes();
@@ -752,70 +1401,228 @@ async function loadSavedNotes() {
 ============================================== */
 
 function formatDate(timestamp) {
-    if (!timestamp?.toDate) return "Just now";
-    return timestamp.toDate().toLocaleDateString(undefined, {
-        year: "numeric", month: "short", day: "numeric"
-    });
+    if (!timestamp?.toDate) {
+        return "Just now";
+    }
+
+    return timestamp.toDate().toLocaleDateString(
+        undefined,
+        {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+        }
+    );
 }
 
+/* ==============================================
+   NOTE CARD
+   FIXED AVATAR FIELD MAPPING
+============================================== */
+
 function renderNote(note) {
-    const owner = currentUser?.uid === note.authorId;
+    const owner =
+        currentUser?.uid === note.authorId;
+
+    // Create Note က သိမ်းထားတဲ့ authorAvatar ကို အရင်ဖတ်မယ်
+    // အဟောင်း note တွေအတွက် avatarUrl နဲ့ authorAvatarUrl ကိုပါ စစ်မယ်
+    // ကိုယ့်အဟောင်း note ဖြစ်ပြီး Avatar မပါရင် Profile Avatar ကိုသုံးမယ်
+
+    const avatarUrl =
+        note.authorAvatar ||
+        note.avatarUrl ||
+        note.authorAvatarUrl ||
+        (
+            note.authorId === viewedUid
+                ? viewedProfile?.avatarUrl
+                : ""
+        ) ||
+        "";
+
+    const avatar = avatarUrl
+        ? `
+            <img class="note-author-avatar-image"
+                 src="${escapeHTML(avatarUrl)}"
+                 alt="Profile Avatar">
+            <span class="note-avatar-fallback" hidden>
+                ${escapeHTML(
+                    (note.authorName || "L")
+                        .charAt(0)
+                        .toUpperCase()
+                )}
+            </span>
+          `
+        : `
+            <span class="note-avatar-fallback">
+                ${escapeHTML(
+                    (note.authorName || "L")
+                        .charAt(0)
+                        .toUpperCase()
+                )}
+            </span>
+          `;
+
+    const menu = currentUser ? `
+        <div class="note-menu-wrap">
+
+            <button class="note-menu-button"
+                    type="button"
+                    data-menu-toggle="${escapeHTML(note.id)}"
+                    aria-label="Note options">
+                ⋮
+            </button>
+
+            <div class="note-menu"
+                 data-menu="${escapeHTML(note.id)}"
+                 hidden>
+
+                <button type="button"
+                        data-note-action="save"
+                        data-note-id="${escapeHTML(note.id)}">
+                    ${isSaved(note.id)
+                        ? "★ Remove Saved"
+                        : "☆ Save"}
+                </button>
+
+                <button type="button"
+                        data-note-action="share"
+                        data-note-id="${escapeHTML(note.id)}">
+                    Share
+                </button>
+
+                ${owner ? `
+                    <button class="delete-action"
+                            type="button"
+                            data-note-action="delete"
+                            data-note-id="${escapeHTML(note.id)}">
+                        Delete
+                    </button>
+                ` : ""}
+
+            </div>
+        </div>
+    ` : "";
 
     return `
-        <article class="note-card">
-            <h3>${escapeHTML(note.title || "Untitled note")}</h3>
-            <div class="note-content">${escapeHTML(note.content || "")}</div>
-            <p class="note-meta">
-                By ${escapeHTML(note.authorName || "Learner")}
-                · ${formatDate(note.createdAt)}
-                ${note.collectionName ? `· ${escapeHTML(note.collectionName)}` : ""}
-            </p>
-            <div class="note-actions">
-                ${currentUser ? `
-                    <button type="button" data-note-action="save"
-                            data-note-id="${escapeHTML(note.id)}">
-                        ${isSaved(note.id) ? "★ Saved" : "☆ Save"}
-                    </button>
-                    <button type="button" data-note-action="share"
-                            data-note-id="${escapeHTML(note.id)}">Share</button>
-                ` : ""}
-                ${owner ? `
-                    <button type="button" data-note-action="delete"
-                            data-note-id="${escapeHTML(note.id)}">Delete</button>
-                ` : ""}
+        <article class="note-card profile-note-card">
+
+            <div class="note-card-header profile-note-header">
+
+                <div class="note-author">
+
+                    <div class="mini-avatar note-author-avatar">
+                        ${avatar}
+                    </div>
+
+                    <div class="note-author-info">
+
+                        <strong>
+                            ${escapeHTML(note.authorName || "Learner")}
+                        </strong>
+
+                        <small>
+                            ${formatDate(note.createdAt)}
+                        </small>
+
+                    </div>
+
+                </div>
+
+                ${menu}
+
             </div>
+
+            <h3 class="profile-note-title">
+                ${escapeHTML(note.title || "Untitled note")}
+            </h3>
+
+            <div class="note-content profile-note-content">${escapeHTML(note.content || "")}</div>
+
+            <p class="note-meta profile-note-meta">
+                ${
+                    note.collectionName
+                        ? `▤ ${escapeHTML(note.collectionName)} · `
+                        : ""
+                }
+                Zunio Study Note
+            </p>
+
         </article>
     `;
 }
 
+/* ==============================================
+   RENDER NOTES + AVATAR IMAGE ERROR HANDLING
+============================================== */
+
 function renderNotes() {
     if (!el.notesList) return;
 
-    let notes = currentTab === "saved" ? savedNotes : allNotes;
+    let notes = currentTab === "saved"
+        ? savedNotes
+        : allNotes;
 
     notes = [...notes].sort((a, b) =>
-        (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
+        (b.createdAt?.toMillis?.() || 0) -
+        (a.createdAt?.toMillis?.() || 0)
     );
 
-    el.notesList.innerHTML = notes.map(renderNote).join("");
-    el.notesEmpty.hidden = notes.length > 0;
-    el.notesEmpty.textContent = currentTab === "saved"
-        ? "You haven't saved any notes yet."
-        : "No notes to show yet.";
+    el.notesList.innerHTML =
+        notes.map(renderNote).join("");
 
-    if (isOwner) el.notesCount.textContent = allNotes.length;
+    // Broken Avatar URL အတွက် fallback
+    el.notesList.querySelectorAll(
+        ".note-author-avatar-image"
+    ).forEach(img => {
+        img.onerror = () => {
+            img.hidden = true;
+
+            const fallback =
+                img.parentElement.querySelector(
+                    ".note-avatar-fallback"
+                );
+
+            if (fallback) {
+                fallback.hidden = false;
+            }
+        };
+    });
+
+    el.notesEmpty.hidden = notes.length > 0;
+
+    el.notesEmpty.textContent =
+        currentTab === "saved"
+            ? "You haven't saved any notes yet."
+            : "No notes to show yet.";
+
+    if (isOwner) {
+        el.notesCount.textContent =
+            allNotes.length;
+    }
 }
 
 async function loadPublicNotes(uid) {
-    const snap = await getDocs(query(
-        collection(db, "studyNotes"),
-        where("authorId", "==", uid)
-    ));
+    if (!uid) return;
+
+    const snap = await getDocs(
+        query(
+            collection(db, "studyNotes"),
+            where("authorId", "==", uid)
+        )
+    );
 
     if (viewedUid !== uid) return;
 
-    allNotes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    if (isOwner) el.notesCount.textContent = allNotes.length;
+    allNotes = snap.docs.map(d => ({
+        id: d.id,
+        ...d.data()
+    }));
+
+    if (isOwner) {
+        el.notesCount.textContent =
+            allNotes.length;
+    }
+
     renderNotes();
 }
 
@@ -825,372 +1632,301 @@ function listenToOwnNotes(user) {
         where("authorId", "==", user.uid)
     );
 
-    const unsub = onSnapshot(q, async snap => {
-        if (currentUser?.uid !== user.uid || viewedUid !== user.uid) return;
-
-        const fresh = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-
-        // Notify the author about new likes on their notes.
-        for (const note of fresh) {
-            const previous = knownNoteLikes.get(note.id);
-            const likes = Array.isArray(note.likedBy) ? note.likedBy : [];
-
-            if (previous) {
-                const newLikes = likes.filter(id => !previous.includes(id));
-                for (const actorId of newLikes) {
-                    if (actorId === user.uid) continue;
-                    await addActivityNotification(actorId, {
-                        type: "note_like",
-                        text: `${note.title || "Your note"} received a new like.`
-                    });
-                }
+    const unsubscribe = onSnapshot(
+        q,
+        snap => {
+            if (
+                currentUser?.uid !== user.uid ||
+                viewedUid !== user.uid
+            ) {
+                return;
             }
 
-            knownNoteLikes.set(note.id, likes);
-        }
+            allNotes = snap.docs.map(d => ({
+                id: d.id,
+                ...d.data()
+            }));
 
-        allNotes = fresh;
-        renderNotes();
-    }, error => {
-        console.error(error);
-        message(el.notesMessage, "Could not load notes. Check Firestore Rules.", true);
-    });
+            el.notesCount.textContent =
+                allNotes.length;
 
-    unsubscribers.push(unsub);
-}
+            if (!selectedCollectionId) {
+                renderNotes();
+            }
 
-async function addActivityNotification(actorId, info) {
-    try {
-        const actor = await getProfile(actorId);
-        if (!actor) return;
-
-        await addDoc(collection(db, "notifications"), {
-            recipientId: currentUser.uid,
-            actorId,
-            actorName: displayName(actor),
-            ...info,
-            read: false,
-            createdAt: serverTimestamp()
-        });
-    } catch (error) {
-        console.warn("Activity notification:", error);
-    }
-}
-
-el.noteForm?.addEventListener("submit", async e => {
-    e.preventDefault();
-
-    if (!currentUser || !isOwner) {
-        message(el.formMessage, "Please log in to publish a note.", true);
-        return;
-    }
-
-    const title = el.noteTitle.value.trim();
-    const content = el.noteContent.value.trim();
-    const collectionId = el.noteCollection.value;
-    const selected = collectionsList.find(c => c.id === collectionId);
-
-    if (!title || !content) {
-        message(el.formMessage, "Enter both a title and content.", true);
-        return;
-    }
-
-    el.publish.disabled = true;
-    el.publish.textContent = "Publishing...";
-
-    try {
-        await addDoc(collection(db, "studyNotes"), {
-            title,
-            content,
-            authorId: currentUser.uid,
-            authorName: el.name.textContent,
-            authorEmail: currentUser.email || "",
-            shared: true,
-            collectionId: collectionId || "",
-            collectionName: selected?.name || "",
-            likedBy: [],
-            createdAt: serverTimestamp()
-        });
-
-        // Notify each follower that this account published a note.
-        const followerSnap = await getDocs(query(
-            collection(db, "userProfiles"),
-            where("following", "array-contains", currentUser.uid)
-        ));
-
-        await Promise.all(followerSnap.docs.map(d =>
-            addDoc(collection(db, "notifications"), {
-                recipientId: d.id,
-                actorId: currentUser.uid,
-                actorName: el.name.textContent,
-                type: "new_note",
-                text: `${el.name.textContent} published a new note: ${title}`,
-                read: false,
-                createdAt: serverTimestamp()
-            })
-        ));
-
-        el.noteForm.reset();
-        message(el.formMessage, "Your note has been published.");
-    } catch (error) {
-        console.error(error);
-        message(el.formMessage, "Unable to publish note. Check Firestore Rules.", true);
-    } finally {
-        el.publish.disabled = false;
-        el.publish.textContent = "Publish Note";
-    }
-});
-
-el.notesList?.addEventListener("click", async e => {
-    const btn = e.target.closest("[data-note-action]");
-    if (!btn || !currentUser) return;
-
-    const id = btn.dataset.noteId;
-    const action = btn.dataset.noteAction;
-    const note = [...allNotes, ...savedNotes].find(n => n.id === id);
-
-    if (action === "save") {
-        const saved = toggleSaved(id);
-        renderNotes();
-        if (currentTab === "saved") await loadSavedNotes();
-        message(el.notesMessage, saved ? "Note saved." : "Note removed from Saved Notes.");
-    }
-
-    if (action === "share" && note) {
-        const content = `${note.title || ""}\n\n${note.content || ""}`;
-        try {
-            await navigator.clipboard.writeText(content);
-            alert("Note copied. You can share it.");
-        } catch {
-            prompt("Copy your note:", content);
-        }
-    }
-
-    if (action === "delete" && note?.authorId === currentUser.uid) {
-        if (!confirm("Delete this note permanently?")) return;
-
-        try {
-            await deleteDoc(doc(db, "studyNotes", id));
-            const key = savedKey();
-            localStorage.setItem(key, JSON.stringify(getSavedIds().filter(x => x !== id)));
-            await loadSavedNotes();
-            message(el.notesMessage, "Note deleted.");
-        } catch (error) {
+        },
+        error => {
             console.error(error);
-            message(el.notesMessage, "Unable to delete note.", true);
+
+            showMessage(
+                el.notesMessage,
+                "Could not load notes. Check Firestore Rules.",
+                true
+            );
+        }
+    );
+
+    unsubscribers.push(unsubscribe);
+}
+
+/* ==============================================
+   NOTE MENU ACTIONS
+============================================== */
+
+function closeAllNoteMenus(except = null) {
+    el.notesList?.querySelectorAll(".note-menu").forEach(menu => {
+        if (menu === except) return;
+
+        menu.hidden = true;
+
+        menu.closest(".note-card")
+            ?.classList.remove("menu-open");
+    });
+}
+
+el.notesList?.addEventListener(
+    "click",
+    async event => {
+
+        const toggle = event.target.closest(
+            "[data-menu-toggle]"
+        );
+
+        if (toggle) {
+            const id = toggle.dataset.menuToggle;
+
+            const target = el.notesList.querySelector(
+                `[data-menu="${CSS.escape(id)}"]`
+            );
+
+            if (!target) return;
+
+            const opening = target.hidden;
+
+            closeAllNoteMenus(target);
+
+            target.hidden = !opening;
+
+            target.closest(".note-card")
+                ?.classList.toggle(
+                    "menu-open",
+                    opening
+                );
+
+            return;
+        }
+
+        const button = event.target.closest(
+            "[data-note-action]"
+        );
+
+        if (!button || !currentUser) return;
+
+        const id = button.dataset.noteId;
+        const action = button.dataset.noteAction;
+
+        const note = [
+            ...allNotes,
+            ...savedNotes
+        ].find(item => item.id === id);
+
+        if (!note) return;
+
+        closeAllNoteMenus();
+
+        if (action === "save") {
+            const saved = toggleSaved(id);
+
+            if (currentTab === "saved") {
+                await loadSavedNotes();
+            } else {
+                renderNotes();
+            }
+
+            showMessage(
+                el.notesMessage,
+                saved
+                    ? "Note saved."
+                    : "Removed from Saved Notes."
+            );
+        }
+
+        if (action === "share") {
+            const shareUrl =
+                `${location.origin}/pages/profile.html?user=${encodeURIComponent(note.authorId)}`;
+
+            const shareText =
+                `${note.title || "Study Note"}\n\n` +
+                `${note.content || ""}\n\n` +
+                `${shareUrl}`;
+
+            try {
+                if (navigator.share) {
+                    await navigator.share({
+                        title: note.title || "Zunio Study Note",
+                        text: note.content || "",
+                        url: shareUrl
+                    });
+
+                } else {
+                    await navigator.clipboard.writeText(
+                        shareText
+                    );
+
+                    alert("Note link copied.");
+                }
+
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    prompt(
+                        "Copy note link:",
+                        shareText
+                    );
+                }
+            }
+        }
+
+        if (
+            action === "delete" &&
+            note.authorId === currentUser.uid
+        ) {
+            if (!confirm(
+                "Delete this note permanently?"
+            )) {
+                return;
+            }
+
+            try {
+                await deleteDoc(
+                    doc(db, "studyNotes", id)
+                );
+
+                const key = savedKey();
+
+                localStorage.setItem(
+                    key,
+                    JSON.stringify(
+                        getSavedIds().filter(
+                            item => item !== id
+                        )
+                    )
+                );
+
+                savedNotes = savedNotes.filter(
+                    item => item.id !== id
+                );
+
+                allNotes = allNotes.filter(
+                    item => item.id !== id
+                );
+
+                renderNotes();
+
+                showMessage(
+                    el.notesMessage,
+                    "Note deleted."
+                );
+
+            } catch (error) {
+                console.error(error);
+
+                showMessage(
+                    el.notesMessage,
+                    "Unable to delete note.",
+                    true
+                );
+            }
         }
     }
+);
+
+/* Close menus when clicking outside */
+
+document.addEventListener("click", event => {
+    if (event.target.closest(".note-menu-wrap")) {
+        return;
+    }
+
+    closeAllNoteMenus();
 });
 
 /* ==============================================
    TABS
 ============================================== */
 
-document.querySelectorAll(".notes-tab").forEach(btn => {
-    btn.addEventListener("click", async () => {
+document.querySelectorAll(".notes-tab").forEach(button => {
+
+    button.addEventListener("click", async () => {
+
+        if (!isOwner) return;
+
         selectedCollectionId = null;
-        currentTab = btn.dataset.tab;
 
-        document.querySelectorAll(".notes-tab").forEach(tab =>
-            tab.classList.toggle("active", tab === btn)
-        );
+        $("#clearCollectionFilter").hidden = true;
 
-        if (currentTab === "saved") await loadSavedNotes();
-        else await loadPublicNotes(viewedUid);
+        currentTab = button.dataset.tab;
 
-        el.notesHeading.textContent = isOwner
-            ? (currentTab === "saved" ? "Saved Notes" : "My Notes")
-            : `${displayName(viewedProfile)}'s Notes`;
-    });
-});
-
-/* ==============================================
-   NOTIFICATIONS
-============================================== */
-
-function renderNotifications() {
-    const unread = notificationItems.filter(n => !n.read).length;
-
-    el.notificationBadge.hidden = unread === 0;
-    el.notificationBadge.textContent = unread > 99 ? "99+" : unread;
-
-    if (!notificationItems.length) {
-        el.notificationList.innerHTML =
-            '<p class="muted notification-empty">No notifications yet.</p>';
-        return;
-    }
-
-    el.notificationList.innerHTML = notificationItems.map(n => `
-        <article class="notification-item ${n.read ? "" : "unread"}"
-                 data-notification-id="${escapeHTML(n.id)}">
-            <span class="notification-dot"></span>
-            <div>
-                <strong>${escapeHTML(n.actorName || "Zunio")}</strong>
-                <p>${escapeHTML(n.text || "New activity")}</p>
-                <small>${formatDate(n.createdAt)}</small>
-            </div>
-        </article>
-    `).join("");
-}
-
-function listenNotifications(user) {
-    const q = query(
-        collection(db, "notifications"),
-        where("recipientId", "==", user.uid),
-        orderBy("createdAt", "desc"),
-        limit(50)
-    );
-
-    const unsub = onSnapshot(q, snap => {
-        if (currentUser?.uid !== user.uid) return;
-
-        notificationItems = snap.docs.map(d => ({
-            id: d.id,
-            ...d.data()
-        }));
-
-        renderNotifications();
-    }, error => {
-        console.error("Notifications:", error);
-        el.notificationList.textContent = "Unable to load notifications.";
-    });
-
-    unsubscribers.push(unsub);
-}
-
-$("#notificationButton")?.addEventListener("click", () => {
-    el.notificationPanel.hidden = !el.notificationPanel.hidden;
-});
-
-el.notificationList?.addEventListener("click", async e => {
-    const item = e.target.closest("[data-notification-id]");
-    if (!item || !currentUser) return;
-
-    const notification = notificationItems.find(n => n.id === item.dataset.notificationId);
-    if (!notification) return;
-
-    if (!notification.read) {
-        await updateDoc(doc(db, "notifications", notification.id), {
-            read: true
+        document.querySelectorAll(".notes-tab").forEach(tab => {
+            tab.classList.toggle(
+                "active",
+                tab === button
+            );
         });
-    }
 
-    if (notification.actorId) {
-        location.href = `profile.html?user=${encodeURIComponent(notification.actorId)}`;
-    }
-});
-
-$("#markAllRead")?.addEventListener("click", async () => {
-    if (!currentUser) return;
-
-    const unread = notificationItems.filter(n => !n.read);
-    const batch = writeBatch(db);
-
-    unread.forEach(n => {
-        batch.update(doc(db, "notifications", n.id), { read: true });
-    });
-
-    try {
-        await batch.commit();
-    } catch (error) {
-        console.error(error);
-        alert("Could not mark notifications as read.");
-    }
-});
-
-/* ==============================================
-   SETTINGS
-============================================== */
-
-$("#settingsButton")?.addEventListener("click", () => el.settings?.showModal());
-$("#closeSettings")?.addEventListener("click", () => el.settings?.close());
-
-$("#settingsCommunity")?.addEventListener("click", () => {
-    location.href = "community.html";
-});
-
-$("#changePasswordButton")?.addEventListener("click", async () => {
-    if (!currentUser?.email) {
-        message(el.settingsMessage, "No email address available.", true);
-        return;
-    }
-
-    try {
-        await sendPasswordResetEmail(auth, currentUser.email);
-        message(el.settingsMessage, "Password reset email sent.");
-    } catch (error) {
-        message(el.settingsMessage, error.message, true);
-    }
-});
-
-$("#logoutButton")?.addEventListener("click", async () => {
-    try {
-        await signOut(auth);
-        el.settings?.close();
-        // Remain on Profile. No redirect.
-    } catch (error) {
-        message(el.settingsMessage, "Logout failed.", true);
-    }
-});
-
-$("#deleteAccountButton")?.addEventListener("click", async () => {
-    if (!currentUser) return;
-    if (!confirm("Delete your account permanently? This cannot be undone.")) return;
-
-    try {
-        const user = currentUser;
-        const uid = user.uid;
-
-        const notes = await getDocs(query(
-            collection(db, "studyNotes"),
-            where("authorId", "==", uid)
-        ));
-
-        for (const n of notes.docs) await deleteDoc(n.ref);
-
-        const profile = await getProfile(uid);
-        if (profile?.accountId) {
-            await deleteDoc(doc(db, "accountIds", profile.accountId));
+        if (currentTab === "saved") {
+            await loadSavedNotes();
+        } else {
+            await loadPublicNotes(viewedUid);
         }
 
-        const collectionsSnap = await getDocs(
-            collection(db, "userProfiles", uid, "collections")
-        );
-        for (const c of collectionsSnap.docs) await deleteDoc(c.ref);
-
-        const notificationsSnap = await getDocs(query(
-            collection(db, "notifications"),
-            where("recipientId", "==", uid)
-        ));
-        for (const n of notificationsSnap.docs) await deleteDoc(n.ref);
-
-        await deleteDoc(doc(db, "userProfiles", uid));
-        localStorage.removeItem(`zunioSavedNotes_${uid}`);
-        await deleteUser(user);
-
-        el.settings?.close();
-    } catch (error) {
-        console.error(error);
-        message(
-            el.settingsMessage,
-            error.code === "auth/requires-recent-login"
-                ? "Please log in again before deleting your account."
-                : (error.message || "Unable to delete account."),
-            true
-        );
-    }
+        el.notesHeading.textContent =
+            currentTab === "saved"
+                ? "Saved Notes"
+                : "My Notes";
+    });
 });
 
-$("#copyUserId")?.addEventListener("click", async () => {
-    const id = viewedProfile?.accountId;
-    if (!id) return;
+/* ==============================================
+   COPY ACCOUNT ID
+============================================== */
 
-    try {
-        await navigator.clipboard.writeText(id);
-        message(el.profileMessage, "Account ID copied.");
-    } catch {
-        prompt("Copy Account ID:", id);
+$("#copyUserId")?.addEventListener(
+    "click",
+    async () => {
+        const id = viewedProfile?.accountId;
+
+        if (!id) return;
+
+        try {
+            await navigator.clipboard.writeText(id);
+
+            showMessage(
+                el.profileMessage,
+                "Account ID copied."
+            );
+
+        } catch {
+            prompt(
+                "Copy Account ID:",
+                id
+            );
+        }
     }
+);
+
+/* ==============================================
+   DIALOG CLOSE BUTTONS
+============================================== */
+
+document.querySelectorAll("[data-close]").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        document.getElementById(
+            button.dataset.close
+        )?.close();
+
+    });
 });
 
 /* ==============================================
@@ -1198,94 +1934,224 @@ $("#copyUserId")?.addEventListener("click", async () => {
 ============================================== */
 
 onAuthStateChanged(auth, async user => {
+
     stopListeners();
+
     currentUser = user;
+
     savedLoadVersion++;
+    peopleLoadVersion++;
 
     allNotes = [];
     savedNotes = [];
     followingIds = [];
     collectionsList = [];
-    notificationItems = [];
-    knownNoteLikes.clear();
+    avatarList = [];
 
-    const params = new URLSearchParams(location.search);
+    selectedCollectionId = null;
+    currentTab = "uploaded";
+
+    if (el.profileContent) {
+        el.profileContent.hidden = false;
+    }
+
+    if (el.peopleSection) {
+        el.peopleSection.hidden = true;
+    }
+
+    const params = new URLSearchParams(
+        location.search
+    );
+
     const requestedUid = params.get("user");
 
     if (!user) {
-        el.login.hidden = false;
-        $("#settingsButton").hidden = true;
-        $("#notificationButton").hidden = true;
-        $("#searchToggle").hidden = true;
-        el.publicFollow.hidden = true;
 
         if (requestedUid) {
+
             try {
                 await loadViewedProfile(requestedUid);
-            } catch {
-                el.name.textContent = "Profile not found";
+
+            } catch (error) {
+                console.error(error);
+
+                el.name.textContent =
+                    "Profile not found";
+
                 el.accountId.textContent = "";
+
+                el.notesList.innerHTML = "";
+
+                el.notesEmpty.hidden = false;
             }
+
         } else {
-            el.name.textContent = "Welcome to Zunio";
+
+            isOwner = false;
+
+            el.name.textContent =
+                "Welcome to Zunio";
+
             el.email.textContent = "";
-            el.accountId.textContent = "Not logged in";
-            el.avatar.textContent = "Z";
+
+            el.accountId.textContent =
+                "Not logged in";
+
+            el.studyLevel.textContent =
+                "Not set";
+
+            renderAvatar(el.avatar, {});
+
             el.notesList.innerHTML = "";
+
             el.notesEmpty.hidden = false;
-            el.notesEmpty.textContent = "Log in to view your notes.";
+
+            el.notesEmpty.textContent =
+                "Log in to view your notes.";
+
+            $("#collectionSection").hidden = true;
+
+            $("#editNameButton").hidden = true;
+            $("#copyUserId").hidden = true;
         }
 
         return;
     }
 
-    el.login.hidden = true;
-    $("#notificationButton").hidden = false;
-    $("#searchToggle").hidden = false;
-    $("#settingsButton").hidden = false;
-
     try {
+
         await ensureProfile(user);
-        if (currentUser?.uid !== user.uid) return;
 
-        const ownProfile = await getProfile(user.uid);
-        followingIds = ownProfile?.following || [];
+        if (currentUser?.uid !== user.uid) {
+            return;
+        }
 
-        const targetUid = requestedUid || user.uid;
+        const ownProfile = await getProfile(
+            user.uid
+        );
+
+        followingIds =
+            ownProfile?.following || [];
+
+        const targetUid =
+            requestedUid || user.uid;
+
         await loadViewedProfile(targetUid);
 
-        if (currentUser?.uid !== user.uid) return;
+        if (currentUser?.uid !== user.uid) {
+            return;
+        }
 
         if (targetUid === user.uid) {
-            listenToOwnNotes(user);
-            listenNotifications(user);
 
-            const ownProfileUnsub = onSnapshot(
+            listenToOwnNotes(user);
+
+            const profileUnsubscribe = onSnapshot(
                 doc(db, "userProfiles", user.uid),
+
                 snap => {
-                    if (!snap.exists() || currentUser?.uid !== user.uid) return;
-                    followingIds = snap.data().following || [];
-                    el.following.textContent = followingIds.length;
+                    if (
+                        !snap.exists() ||
+                        currentUser?.uid !== user.uid
+                    ) {
+                        return;
+                    }
+
+                    followingIds =
+                        snap.data().following || [];
+
+                    el.following.textContent =
+                        followingIds.length;
+
+                    updateFollowButton();
                 }
             );
-            unsubscribers.push(ownProfileUnsub);
 
-            const followerUnsub = onSnapshot(query(
-                collection(db, "userProfiles"),
-                where("following", "array-contains", user.uid)
-            ), snap => {
-                if (currentUser?.uid === user.uid) {
-                    el.followers.textContent = snap.size;
+            unsubscribers.push(
+                profileUnsubscribe
+            );
+
+            const followerUnsubscribe = onSnapshot(
+                query(
+                    collection(db, "userProfiles"),
+                    where(
+                        "following",
+                        "array-contains",
+                        user.uid
+                    )
+                ),
+
+                snap => {
+                    if (
+                        currentUser?.uid === user.uid
+                    ) {
+                        el.followers.textContent =
+                            snap.size;
+                    }
                 }
-            });
-            unsubscribers.push(followerUnsub);
+            );
+
+            unsubscribers.push(
+                followerUnsubscribe
+            );
         }
+
     } catch (error) {
-        console.error("Profile initialization:", error);
-        message(
+        console.error(
+            "Profile initialization:",
+            error
+        );
+
+        showMessage(
             el.profileMessage,
             "Could not load profile. Check Firebase and Firestore Rules.",
             true
         );
     }
 });
+
+/* ==============================================
+   LOAD VIEWED PROFILE
+============================================== */
+
+async function loadViewedProfile(uid) {
+
+    const profile = await getProfile(uid);
+
+    if (!profile) {
+        throw new Error("PROFILE_NOT_FOUND");
+    }
+
+    renderProfile(
+        profile,
+        currentUser
+    );
+
+    $("#collectionSection").hidden = false;
+
+    $("#createCollectionButton").hidden =
+        !isOwner;
+
+    $("#notesTabs").hidden =
+        !isOwner;
+
+    await Promise.all([
+        loadPublicNotes(uid),
+        loadCollections(uid),
+        refreshViewedCounts(uid)
+    ]);
+
+    if (isOwner) {
+
+        await loadSavedNotes();
+
+    } else {
+
+        currentTab = "uploaded";
+
+        el.notesHeading.textContent =
+            `${displayName(profile)}'s Notes`;
+
+        el.notesTabs.hidden = true;
+    }
+}
