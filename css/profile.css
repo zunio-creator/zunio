@@ -1418,3 +1418,233 @@ body.profile-page #myNotesList .profile-note-meta {
     width: 100% !important;
     text-align: left !important;
 }
+
+
+
+/* =========================================
+   ZUNIO PROFILE NOTE MENU
+   CLEAN DROPDOWN - DESKTOP + MOBILE
+========================================= */
+
+/* Keep note card layout unchanged */
+body.profile-page #myNotesList {
+    overflow: visible !important;
+}
+
+body.profile-page #myNotesList .note-card {
+    position: relative;
+    overflow: visible !important;
+}
+
+body.profile-page #myNotesList .note-card.menu-open {
+    z-index: 100;
+}
+
+body.profile-page #myNotesList .note-card-header {
+    position: relative;
+    overflow: visible !important;
+}
+
+/* Three dots wrapper */
+body.profile-page .note-menu-wrap {
+    position: relative;
+    flex-shrink: 0;
+    z-index: 101;
+}
+
+/* Three dots button */
+body.profile-page .note-menu-button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card-bg);
+    color: var(--text);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .18s, border-color .18s;
+}
+
+body.profile-page .note-menu-button:hover {
+    background: var(--soft);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* Dropdown card */
+body.profile-page .note-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: auto;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+
+    width: 176px;
+    min-width: 0;
+    max-width: calc(100vw - 32px);
+
+    padding: 6px;
+
+    border: 1px solid var(--border);
+    border-radius: 13px;
+
+    background: var(--card-bg);
+    color: var(--text);
+
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, .13),
+        0 2px 5px rgba(0, 0, 0, .05);
+
+    z-index: 999;
+    transform-origin: top right;
+    animation: profileNoteMenuIn .16s ease-out;
+}
+
+/* Hidden state */
+body.profile-page .note-menu[hidden] {
+    display: none !important;
+}
+
+/* Menu buttons */
+body.profile-page .note-menu button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+
+    margin: 0;
+    padding: 9px 11px;
+
+    border: 0;
+    border-radius: 8px;
+
+    background: transparent;
+    color: var(--text);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+    white-space: nowrap;
+
+    cursor: pointer;
+    transition: background .15s, color .15s;
+}
+
+body.profile-page .note-menu button:hover {
+    background: var(--soft);
+    color: var(--accent);
+}
+
+/* Delete button */
+body.profile-page .note-menu button.delete-action {
+    min-height: 40px;
+    margin-top: 3px;
+    padding: 9px 11px;
+
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 8px 8px;
+
+    background: transparent;
+    color: #ef4444;
+}
+
+body.profile-page .note-menu button.delete-action:hover {
+    background: rgba(239, 68, 68, .08);
+    color: #dc2626;
+}
+
+/* Dropdown animation */
+@keyframes profileNoteMenuIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px) scale(.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* =========================================
+   PHONE
+========================================= */
+
+@media (max-width: 520px) {
+
+    body.profile-page .note-menu-button {
+        width: 34px;
+        height: 34px;
+        font-size: 21px;
+    }
+
+    body.profile-page .note-menu {
+        position: absolute;
+        top: calc(100% + 7px);
+        right: 0;
+        left: auto;
+
+        width: 170px;
+        max-width: calc(100vw - 30px);
+
+        padding: 6px;
+        gap: 3px;
+
+        border-radius: 12px;
+    }
+
+    body.profile-page .note-menu button,
+    body.profile-page .note-menu button.delete-action {
+        width: 100%;
+        min-height: 40px;
+        height: auto;
+        padding: 9px 11px;
+        font-size: 13px;
+    }
+}
+
+/* Small phones: keep the same dropdown card */
+@media (max-width: 360px) {
+
+    body.profile-page .note-menu {
+        position: absolute;
+        top: calc(100% + 7px);
+        right: 0;
+        bottom: auto;
+        left: auto;
+
+        width: 160px;
+        max-width: calc(100vw - 26px);
+
+        flex-direction: column;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+
+        padding: 5px;
+    }
+
+    body.profile-page .note-menu button,
+    body.profile-page .note-menu button.delete-action {
+        flex: none;
+        width: 100%;
+        min-width: 0;
+        min-height: 38px;
+        height: auto;
+        justify-content: flex-start;
+        font-size: 12px;
+    }
+}
