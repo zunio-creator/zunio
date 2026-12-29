@@ -628,8 +628,13 @@ button.stat-item:hover {
     text-align: left;
 }
 
+/* =========================================
+   NOTE MENU
+========================================= */
+
 .note-menu-wrap {
     position: relative;
+    flex-shrink: 0;
 }
 
 .note-menu-button {
@@ -644,15 +649,21 @@ button.stat-item:hover {
     font-size: 21px;
 }
 
+.note-menu-button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
 .note-menu {
     position: absolute;
     top: 40px;
     right: 0;
     z-index: 100;
-    display: grid;
-    gap: 3px;
-    width: 170px;
-    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 160px;
+    padding: 5px;
     border: 1px solid var(--border);
     border-radius: 12px;
     background: var(--card-bg);
@@ -660,14 +671,17 @@ button.stat-item:hover {
 }
 
 .note-menu button {
+    display: flex;
+    align-items: center;
     width: 100%;
-    padding: 10px;
+    min-height: 38px;
+    padding: 9px 11px;
     border: 0;
     border-radius: 7px;
     background: transparent;
     color: var(--text);
     text-align: left;
-    font-size: 12px;
+    font-size: 13px;
     white-space: nowrap;
 }
 
@@ -676,7 +690,18 @@ button.stat-item:hover {
     color: var(--accent);
 }
 
+/* Delete button separated from other actions */
+
 .note-menu button.delete-action {
+    margin-top: 3px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 7px 7px;
+    color: #dc2626;
+}
+
+.note-menu button.delete-action:hover {
+    background: rgba(220,38,38,.08);
     color: #dc2626;
 }
 
@@ -1066,6 +1091,21 @@ html[data-theme="light"] {
         font-size: 13px;
     }
 
+    /* Mobile note menu */
+
+    .note-menu {
+        top: 39px;
+        right: 0;
+        width: 155px;
+        padding: 5px;
+    }
+
+    .note-menu button {
+        min-height: 40px;
+        padding: 10px;
+        font-size: 13px;
+    }
+
     .people-view-heading {
         align-items: flex-start;
         flex-direction: row;
@@ -1172,12 +1212,14 @@ body.profile-page #profileContent * {
 }
 
 /* Keep stat cards centered */
+
 body.profile-page .profile-stats .stat-item,
 body.profile-page .profile-stats .stat-item * {
     text-align: center;
 }
 
 /* Keep avatar contents centered */
+
 body.profile-page .avatar,
 body.profile-page .mini-avatar,
 body.profile-page .collection-symbol,
@@ -1186,12 +1228,14 @@ body.profile-page .avatar-option {
 }
 
 /* Keep menu items left aligned */
+
 body.profile-page .note-menu,
 body.profile-page .note-menu button {
     text-align: left;
 }
 
 /* Profile heading */
+
 body.profile-page .profile-heading {
     justify-content: flex-start;
 }
@@ -1201,6 +1245,7 @@ body.profile-page .profile-details {
 }
 
 /* Followers / Following */
+
 body.profile-page .people-columns {
     text-align: left;
 }
@@ -1219,7 +1264,9 @@ body.profile-page .follow-person-row {
     }
 }
 
-/* FIX NOTE TEXT ALIGNMENT */
+/* =========================================
+   FIX NOTE TEXT ALIGNMENT
+========================================= */
 
 body.profile-page .note-card,
 body.profile-page .note-card-header,
@@ -1234,6 +1281,7 @@ body.profile-page .note-meta {
 }
 
 /* Note content alignment */
+
 body.profile-page .note-card {
     display: block;
 }
