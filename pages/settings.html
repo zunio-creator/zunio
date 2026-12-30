@@ -1,0 +1,927 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#ffffff">
+
+    <title>ZUNIO — Settings</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/settings.css">
+</head>
+
+<body>
+
+<header class="settings-header">
+
+    <a href="../index.html" class="logo">ZUNIO</a>
+
+    <a href="../index.html" class="back-link">
+        <span>←</span>
+        <span data-i18n="backHome">Back to Home</span>
+    </a>
+
+</header>
+
+
+<main class="settings-container">
+
+    <div class="settings-heading">
+        <div>
+            <p class="eyebrow">PREFERENCES</p>
+
+            <h1 data-i18n="settings">Settings</h1>
+
+            <p data-i18n="settingsDesc">
+                Manage your account and website preferences.
+            </p>
+        </div>
+    </div>
+
+
+    <div class="settings-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="settings-sidebar">
+
+            <a href="#account" class="side-link active">
+                <span>♙</span>
+                <span data-i18n="account">Account</span>
+            </a>
+
+            <a href="#appearance" class="side-link">
+                <span>◐</span>
+                <span data-i18n="appearance">Appearance</span>
+            </a>
+
+            <a href="#notifications" class="side-link">
+                <span>♧</span>
+                <span data-i18n="notifications">Notifications</span>
+            </a>
+
+            <a href="#privacy" class="side-link">
+                <span>♙</span>
+                <span data-i18n="privacy">Privacy & Security</span>
+            </a>
+
+            <a href="#about" class="side-link">
+                <span>ⓘ</span>
+                <span data-i18n="about">About ZUNIO</span>
+            </a>
+
+            <a href="#adminSection"
+               class="side-link"
+               id="adminSideLink"
+               hidden>
+
+                <span>▦</span>
+                <span data-i18n="adminDashboard">Admin Dashboard</span>
+
+            </a>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <div class="settings-content">
+
+
+            <!-- ACCOUNT -->
+            <section class="settings-card" id="account">
+
+                <div class="section-heading">
+
+                    <div>
+                        <h2 data-i18n="accountSettings">Account Settings</h2>
+
+                        <p data-i18n="accountDesc">
+                            Your account information.
+                        </p>
+                    </div>
+
+                    <span class="section-icon">♙</span>
+
+                </div>
+
+
+                <div class="account-info">
+
+                    <div class="account-avatar" id="accountAvatar">
+                        U
+                    </div>
+
+                    <div class="account-details">
+
+                        <h3 id="accountName">Guest User</h3>
+
+                        <p id="accountEmail">Not signed in</p>
+
+                        <small id="accountId"></small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="setting-row">
+
+                    <div>
+                        <h3 data-i18n="editProfile">Edit Profile</h3>
+
+                        <p data-i18n="editProfileDesc">
+                            Update your profile information.
+                        </p>
+                    </div>
+
+                    <a href="profile.html"
+                       class="outline-button"
+                       data-i18n="open">
+                        Open
+                    </a>
+
+                </div>
+
+
+                <div class="setting-row">
+
+                    <div>
+                        <h3 data-i18n="changePassword">Change Password</h3>
+
+                        <p data-i18n="changePasswordDesc">
+                            Manage your account password.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            class="outline-button"
+                            data-open-panel="passwordPanel"
+                            data-i18n="manage">
+                        Manage
+                    </button>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- APPEARANCE -->
+            <section class="settings-card" id="appearance">
+
+                <div class="section-heading">
+
+                    <div>
+                        <h2 data-i18n="appearance">Appearance</h2>
+
+                        <p data-i18n="appearanceDesc">
+                            Customize how ZUNIO looks.
+                        </p>
+                    </div>
+
+                    <span class="section-icon">◐</span>
+
+                </div>
+
+
+                <!-- THEME -->
+                <div class="setting-block">
+
+                    <div>
+                        <h3 data-i18n="theme">Theme</h3>
+
+                        <p data-i18n="themeDesc">
+                            Choose your preferred website theme.
+                        </p>
+                    </div>
+
+
+                    <div class="theme-options">
+
+                        <button class="theme-option"
+                                type="button"
+                                data-theme-choice="light">
+
+                            <span class="theme-preview light-preview">☀</span>
+
+                            <span data-i18n="light">Light</span>
+
+                        </button>
+
+
+                        <button class="theme-option"
+                                type="button"
+                                data-theme-choice="dark">
+
+                            <span class="theme-preview dark-preview">☾</span>
+
+                            <span data-i18n="dark">Dark</span>
+
+                        </button>
+
+
+                        <button class="theme-option"
+                                type="button"
+                                data-theme-choice="system">
+
+                            <span class="theme-preview system-preview">▣</span>
+
+                            <span data-i18n="system">System</span>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- LANGUAGE -->
+                <div class="setting-block language-block">
+
+                    <div>
+                        <h3 data-i18n="language">Language</h3>
+
+                        <p data-i18n="languageDesc">
+                            Select your preferred language.
+                        </p>
+                    </div>
+
+
+                    <select id="languageSelect"
+                            class="settings-select">
+
+                        <option value="en">🇺🇸 English</option>
+                        <option value="my">🇲🇲 မြန်မာ</option>
+                        <option value="th">🇹🇭 ไทย</option>
+                        <option value="zh-CN">🇨🇳 简体中文</option>
+                        <option value="zh-TW">🇹🇼 繁體中文</option>
+                        <option value="ja">🇯🇵 日本語</option>
+                        <option value="ko">🇰🇷 한국어</option>
+                        <option value="es">🇪🇸 Español</option>
+                        <option value="fr">🇫🇷 Français</option>
+                        <option value="de">🇩🇪 Deutsch</option>
+                        <option value="pt">🇵🇹 Português</option>
+                        <option value="ar">🇸🇦 العربية</option>
+                        <option value="hi">🇮🇳 हिन्दी</option>
+                        <option value="id">🇮🇩 Bahasa Indonesia</option>
+                        <option value="vi">🇻🇳 Tiếng Việt</option>
+
+                    </select>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- NOTIFICATIONS -->
+            <section class="settings-card" id="notifications">
+
+                <div class="section-heading">
+
+                    <div>
+                        <h2 data-i18n="notifications">Notifications</h2>
+
+                        <p data-i18n="notificationsDesc">
+                            Control your notifications.
+                        </p>
+                    </div>
+
+                    <span class="section-icon">♧</span>
+
+                </div>
+
+
+                <!-- LIKE -->
+                <div class="setting-row">
+
+                    <div>
+                        <h3 data-i18n="likeNotifications">
+                            Like Notifications
+                        </h3>
+
+                        <p data-i18n="likeDesc">
+                            When someone likes your post.
+                        </p>
+                    </div>
+
+                    <label class="switch">
+
+                        <input type="checkbox"
+                               data-setting="likeNotifications"
+                               checked>
+
+                        <span></span>
+
+                    </label>
+
+                </div>
+
+
+                <!-- COMMENT -->
+                <div class="setting-row">
+
+                    <div>
+                        <h3 data-i18n="commentNotifications">
+                            Comment Notifications
+                        </h3>
+
+                        <p data-i18n="commentDesc">
+                            When someone comments on your post.
+                        </p>
+                    </div>
+
+                    <label class="switch">
+
+                        <input type="checkbox"
+                               data-setting="commentNotifications"
+                               checked>
+
+                        <span></span>
+
+                    </label>
+
+                </div>
+
+
+                <!-- FOLLOW -->
+                <div class="setting-row">
+
+                    <div>
+                        <h3 data-i18n="followNotifications">
+                            Follow Notifications
+                        </h3>
+
+                        <p data-i18n="followDesc">
+                            When someone follows you.
+                        </p>
+                    </div>
+
+                    <label class="switch">
+
+                        <input type="checkbox"
+                               data-setting="followNotifications"
+                               checked>
+
+                        <span></span>
+
+                    </label>
+
+                </div>
+
+
+                <p id="notificationMessage"
+                   class="form-message"
+                   role="status"></p>
+
+            </section>
+
+
+
+            <!-- PRIVACY -->
+            <section class="settings-card" id="privacy">
+
+                <div class="section-heading">
+
+                    <div>
+                        <h2 data-i18n="privacy">Privacy & Security</h2>
+
+                        <p data-i18n="privacyDesc">
+                            Manage your privacy and security.
+                        </p>
+                    </div>
+
+                    <span class="section-icon">♙</span>
+
+                </div>
+
+
+                <div class="setting-row">
+
+                    <div>
+                        <h3 data-i18n="privacyPolicy">
+                            Privacy Policy
+                        </h3>
+
+                        <p data-i18n="privacyPolicyDesc">
+                            Read how your information is handled.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            class="outline-button"
+                            data-open-panel="privacyPanel"
+                            data-i18n="view">
+                        View
+                    </button>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- ABOUT -->
+            <section class="settings-card" id="about">
+
+                <div class="section-heading">
+
+                    <div>
+                        <h2 data-i18n="about">About ZUNIO</h2>
+
+                        <p data-i18n="aboutDesc">
+                            Information and support.
+                        </p>
+                    </div>
+
+                    <span class="section-icon">ⓘ</span>
+
+                </div>
+
+
+                <div class="setting-row">
+
+                    <div>
+                        <h3 data-i18n="terms">
+                            Terms & Conditions
+                        </h3>
+
+                        <p data-i18n="termsDesc">
+                            Read our terms and conditions.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            class="outline-button"
+                            data-open-panel="termsPanel"
+                            data-i18n="view">
+                        View
+                    </button>
+
+                </div>
+
+
+                <div class="setting-row">
+
+                    <div>
+                        <h3 data-i18n="helpSupport">
+                            Help & Support
+                        </h3>
+
+                        <p data-i18n="helpDesc">
+                            Get help with ZUNIO.
+                        </p>
+                    </div>
+
+                    <a href="contact.html"
+                       class="outline-button"
+                       data-i18n="open">
+                        Open
+                    </a>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- ADMIN -->
+            <section class="settings-card admin-card"
+                     id="adminSection"
+                     hidden>
+
+                <div class="section-heading">
+
+                    <div>
+                        <h2 data-i18n="adminDashboard">
+                            Admin Dashboard
+                        </h2>
+
+                        <p data-i18n="adminDesc">
+                            Manage the ZUNIO website.
+                        </p>
+                    </div>
+
+                    <span class="section-icon">▦</span>
+
+                </div>
+
+
+                <a href="admin.html" class="admin-button">
+
+                    <span data-i18n="openAdmin">
+                        Open Admin Dashboard
+                    </span>
+
+                    <span>→</span>
+
+                </a>
+
+            </section>
+
+
+
+            <!-- CHANGE PASSWORD PANEL -->
+            <section class="settings-card detail-panel"
+                     id="passwordPanel"
+                     hidden>
+
+                <div class="section-heading">
+
+                    <div>
+                        <h2 data-i18n="changePassword">
+                            Change Password
+                        </h2>
+
+                        <p data-i18n="passwordPanelDesc">
+                            Update your account password securely.
+                        </p>
+                    </div>
+
+                    <button class="close-panel"
+                            type="button"
+                            data-close-panel
+                            aria-label="Close">
+                        ×
+                    </button>
+
+                </div>
+
+
+                <div class="account-email-box">
+
+                    <span data-i18n="accountEmailLabel">
+                        Account Email
+                    </span>
+
+                    <strong id="passwordUserEmail">
+                        Not signed in
+                    </strong>
+
+                </div>
+
+
+                <form id="passwordForm">
+
+                    <div class="form-group">
+
+                        <label for="currentPassword"
+                               data-i18n="currentPassword">
+                            Current Password
+                        </label>
+
+                        <input type="password"
+                               id="currentPassword"
+                               autocomplete="current-password"
+                               required>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="newPassword"
+                               data-i18n="newPassword">
+                            New Password
+                        </label>
+
+                        <input type="password"
+                               id="newPassword"
+                               minlength="6"
+                               autocomplete="new-password"
+                               required>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="confirmPassword"
+                               data-i18n="confirmPassword">
+                            Confirm New Password
+                        </label>
+
+                        <input type="password"
+                               id="confirmPassword"
+                               minlength="6"
+                               autocomplete="new-password"
+                               required>
+
+                    </div>
+
+
+                    <button type="submit"
+                            id="changePasswordBtn"
+                            class="primary-button"
+                            data-i18n="changePassword">
+                        Change Password
+                    </button>
+
+
+                    <p id="passwordMessage"
+                       class="form-message"
+                       role="status"></p>
+
+                </form>
+
+
+                <div class="password-help">
+
+                    <p data-i18n="forgotPassword">
+                        Forgot your current password?
+                    </p>
+
+                    <button type="button"
+                            id="resetPasswordBtn"
+                            data-i18n="sendResetEmail">
+                        Send password reset email
+                    </button>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- PRIVACY POLICY PANEL -->
+            <section class="settings-card detail-panel legal-panel"
+                     id="privacyPanel"
+                     hidden>
+
+                <div class="section-heading">
+
+                    <div>
+                        <h2 data-i18n="privacyPolicy">
+                            Privacy Policy
+                        </h2>
+
+                        <p data-i18n="lastUpdated">
+                            Last updated: December 30, 2026
+                        </p>
+                    </div>
+
+                    <button class="close-panel"
+                            type="button"
+                            data-close-panel
+                            aria-label="Close">
+                        ×
+                    </button>
+
+                </div>
+
+
+                <article class="legal-content">
+
+                    <h3>1. Introduction</h3>
+
+                    <p>
+                        Welcome to ZUNIO. This Privacy Policy explains
+                        how information may be collected, used, stored,
+                        and protected when you use the ZUNIO website.
+                    </p>
+
+
+                    <h3>2. Information We Collect</h3>
+
+                    <p>Information may include:</p>
+
+                    <ul>
+                        <li>Username and email address.</li>
+                        <li>Profile information and profile images.</li>
+                        <li>Posts, comments, notes and other content.</li>
+                        <li>Saved preferences such as theme and language.</li>
+                        <li>Technical information required to operate the website.</li>
+                    </ul>
+
+
+                    <h3>3. How We Use Information</h3>
+
+                    <p>
+                        Information may be used to maintain accounts,
+                        provide community and scholarship features,
+                        save preferences, improve the website and
+                        protect users.
+                    </p>
+
+
+                    <h3>4. Data Storage and Security</h3>
+
+                    <p>
+                        ZUNIO uses Firebase services for authentication
+                        and data storage. Security rules and access
+                        controls help protect information. No online
+                        service can guarantee absolute security.
+                    </p>
+
+
+                    <h3>5. Sharing Information</h3>
+
+                    <p>
+                        Profile information, posts and comments you
+                        publish may be visible to other users.
+                        Private account credentials should not be
+                        shared publicly.
+                    </p>
+
+
+                    <h3>6. Your Choices</h3>
+
+                    <p>
+                        You can update available profile information
+                        and preferences through your account settings.
+                    </p>
+
+
+                    <h3>7. Third-Party Services</h3>
+
+                    <p>
+                        ZUNIO may use Firebase and other third-party
+                        services. Their privacy policies may also apply.
+                    </p>
+
+
+                    <h3>8. Policy Updates</h3>
+
+                    <p>
+                        This Privacy Policy may be updated as ZUNIO
+                        develops. The latest version will be published
+                        on this page.
+                    </p>
+
+
+                    <h3>9. Contact</h3>
+
+                    <p>
+                        For questions about this policy, contact the
+                        ZUNIO team through the available support channel.
+                    </p>
+
+                </article>
+
+            </section>
+
+
+
+            <!-- TERMS PANEL -->
+            <section class="settings-card detail-panel legal-panel"
+                     id="termsPanel"
+                     hidden>
+
+                <div class="section-heading">
+
+                    <div>
+                        <h2 data-i18n="terms">
+                            Terms & Conditions
+                        </h2>
+
+                        <p data-i18n="lastUpdated">
+                            Last updated: December 30, 2026
+                        </p>
+                    </div>
+
+                    <button class="close-panel"
+                            type="button"
+                            data-close-panel
+                            aria-label="Close">
+                        ×
+                    </button>
+
+                </div>
+
+
+                <article class="legal-content">
+
+                    <h3>1. Acceptance of Terms</h3>
+
+                    <p>
+                        By accessing or using ZUNIO, you agree to
+                        follow these Terms & Conditions.
+                    </p>
+
+
+                    <h3>2. User Accounts</h3>
+
+                    <ul>
+                        <li>Keep your account credentials secure.</li>
+                        <li>Provide accurate account information.</li>
+                        <li>Do not impersonate another person.</li>
+                        <li>Notify the ZUNIO team about suspected account misuse.</li>
+                    </ul>
+
+
+                    <h3>3. Acceptable Use</h3>
+
+                    <p>You agree not to:</p>
+
+                    <ul>
+                        <li>Post unlawful or harmful content.</li>
+                        <li>Harass or intentionally harm other users.</li>
+                        <li>Access accounts or data without permission.</li>
+                        <li>Disrupt or damage website services.</li>
+                        <li>Distribute spam or malicious content.</li>
+                    </ul>
+
+
+                    <h3>4. User Content</h3>
+
+                    <p>
+                        You are responsible for the content you submit
+                        to ZUNIO, including posts, comments, notes and
+                        profile information.
+                    </p>
+
+
+                    <h3>5. Scholarships and Information</h3>
+
+                    <p>
+                        Scholarship information is provided for
+                        informational purposes. Always verify eligibility,
+                        deadlines and application details with the
+                        scholarship provider.
+                    </p>
+
+
+                    <h3>6. Intellectual Property</h3>
+
+                    <p>
+                        ZUNIO branding, design and original materials
+                        may be protected by applicable intellectual
+                        property laws.
+                    </p>
+
+
+                    <h3>7. Account Restrictions</h3>
+
+                    <p>
+                        ZUNIO may restrict access when reasonably
+                        necessary to protect users and website services,
+                        subject to applicable law.
+                    </p>
+
+
+                    <h3>8. Service Changes</h3>
+
+                    <p>
+                        Website features may be changed, updated,
+                        suspended or discontinued as ZUNIO develops.
+                    </p>
+
+
+                    <h3>9. Limitation of Liability</h3>
+
+                    <p>
+                        To the extent permitted by applicable law,
+                        ZUNIO is not responsible for losses caused by
+                        service interruptions or third-party services.
+                    </p>
+
+
+                    <h3>10. Terms Updates</h3>
+
+                    <p>
+                        These Terms may be updated from time to time.
+                        The latest version will be published here.
+                    </p>
+
+
+                    <h3>11. Contact</h3>
+
+                    <p>
+                        For questions about these terms, contact the
+                        ZUNIO team through the available support channel.
+                    </p>
+
+                </article>
+
+            </section>
+
+
+
+            <!-- FOOTER -->
+            <footer class="settings-footer">
+
+                <span>ZUNIO</span>
+
+                <span>© 2026 ZUNIO. All rights reserved.</span>
+
+            </footer>
+
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<script type="module" src="../JS/settings.js"></script>
+
+</body>
+</html>
