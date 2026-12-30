@@ -1,3 +1,4 @@
+
 /* =========================================
    ZUNIO COMMUNITY
    Firebase + Like + Save + Follow
@@ -168,7 +169,6 @@ function safeURL(value = "") {
     if (!raw) return "";
 
     try {
-        // Relative path နဲ့ Absolute URL နှစ်မျိုးလုံး လက်ခံမယ်
         const parsed = new URL(raw, window.location.href);
 
         if (
@@ -442,8 +442,7 @@ const icons = {
 
 /* =========================================
    NOTIFICATION SYSTEM
-   Shared Profile + Community Collection
-   notifications/{notificationId}
+   Reads recipient Settings from Firestore
 ========================================= */
 
 async function createNotification({
@@ -452,12 +451,38 @@ async function createNotification({
     message,
     noteId = ""
 }) {
+
     if (!currentUser || !recipientId) return;
 
     if (recipientId === currentUser.uid) return;
 
     try {
 
+        // Read recipient profile
+        const recipientSnapshot = await getDoc(
+            doc(db, "userProfiles", recipientId)
+        );
+
+        const preferences = recipientSnapshot.exists()
+            ? recipientSnapshot.data().notificationSettings || {}
+            : {};
+
+        // Match notification type with Settings HTML
+        const preferenceKey = {
+            like: "likeNotifications",
+            comment: "commentNotifications",
+            follow: "followNotifications"
+        }[type];
+
+        // Do not create notification when disabled
+        if (
+            preferenceKey &&
+            preferences[preferenceKey] === false
+        ) {
+            return;
+        }
+
+        // Create notification with existing data structure
         await addDoc(
             collection(db, "notifications"),
             {
@@ -469,8 +494,6 @@ async function createNotification({
 
                 type,
 
-                // Profile uses text
-                // Community supports both fields
                 text: message,
                 message: message,
 
@@ -640,6 +663,10 @@ function loadNotifications() {
             );
 
             preloadUserProfiles(actorIds).then(() => {
+
+                // Recheck user before rendering
+                if (!currentUser) return;
+
                 renderNotifications(snapshot);
             });
         },
@@ -1339,22 +1366,22 @@ function renderNote(note) {
 
             <div class="post-header">
 
-    <div
-        class="post-creator-link"
-        data-profile-id="${escapeHTML(note.authorId || "")}"
-        style="cursor:pointer;"
-    >
-        <div class="post-avatar">
-            ${avatar}
-        </div>
+                <div
+                    class="post-creator-link"
+                    data-profile-id="${escapeHTML(note.authorId || "")}"
+                    style="cursor:pointer;"
+                >
+                    <div class="post-avatar">
+                        ${avatar}
+                    </div>
 
-        <div class="post-author">
-            <strong>${author}</strong>
-            <small>${escapeHTML(date)}</small>
-        </div>
-    </div>
+                    <div class="post-author">
+                        <strong>${author}</strong>
+                        <small>${escapeHTML(date)}</small>
+                    </div>
+                </div>
 
-    ${followButton}
+                ${followButton}
 
                 <button
                     type="button"
@@ -2297,11 +2324,21 @@ notesUnsubscribe = onSnapshot(
     }
 );
 
+
+/* =========================================
+   OPEN PROFILE FROM POST
+========================================= */
+
 notesFeed?.addEventListener("click", event => {
-    const creator = event.target.closest(".post-creator-link");
+
+    const creator = event.target.closest(
+        ".post-creator-link"
+    );
+
     if (!creator) return;
 
     const uid = creator.dataset.profileId;
+
     if (!uid) return;
 
     window.location.href =
