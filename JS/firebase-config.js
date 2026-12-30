@@ -1,4 +1,3 @@
-
 /* ========================================
    ZUNIO - FIREBASE CONFIGURATION
 ======================================== */
@@ -11,7 +10,10 @@ import {
     getAuth
 } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
 
-// Firebase Project Configuration
+import {
+    getFirestore
+} from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+
 const firebaseConfig = {
     apiKey: "AIzaSyBJJsD3InZNJomK5Q0oESwqkxE-UqNxGRM",
     authDomain: "zunio-160de.firebaseapp.com",
@@ -22,8 +24,7 @@ const firebaseConfig = {
     measurementId: "G-ZWV6ZMXZQQ"
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
-// Initialize Firebase Authentication
 export const auth = getAuth(app);
+export const db = getFirestore(app);
