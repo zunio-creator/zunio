@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f97316">
+
+    <title>ZUNIO | Self Study</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="../css/self-study.css">
+</head>
+
+<body class="self-study-page">
+
+<header class="study-header">
+    <a href="../index.html" class="study-logo">ZUNIO<span>.</span></a>
+
+    <div class="header-right">
+        <span id="studyUser"><i class="fa-regular fa-user"></i> My Study Space</span>
+        <a href="../index.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Back</a>
+    </div>
+</header>
+
+<main class="study-container">
+
+    <section class="welcome-section">
+        <div>
+            <p class="eyebrow">PERSONAL LEARNING SPACE</p>
+            <h1>My Study Dashboard <i class="fa-solid fa-book-bookmark" style="color: var(--accent); font-size: 0.8em;"></i></h1>
+            <p>Small progress every day leads to big results.</p>
+        </div>
+
+        <div class="today-date" id="todayDate"><i class="fa-regular fa-calendar"></i> <span>Loading...</span></div>
+    </section>
+
+    <!-- OVERVIEW -->
+    <section class="overview-grid">
+
+        <article class="overview-card">
+            <div class="overview-icon orange"><i class="fa-solid fa-clock"></i></div>
+            <p>Today's Study Time</p>
+            <h2 id="todayStudyTime">0m</h2>
+        </article>
+
+        <article class="overview-card">
+            <div class="overview-icon purple"><i class="fa-solid fa-list-check"></i></div>
+            <p>Completed Tasks</p>
+            <h2 id="completedTasks">0</h2>
+        </article>
+
+        <article class="overview-card">
+            <div class="overview-icon green"><i class="fa-solid fa-fire"></i></div>
+            <p>Study Streak</p>
+            <h2 id="studyStreak">0 days</h2>
+        </article>
+
+        <article class="overview-card">
+            <div class="overview-icon blue"><i class="fa-solid fa-hourglass-half"></i></div>
+            <p>Total Study Time</p>
+            <h2 id="totalStudyTime">0h</h2>
+        </article>
+
+    </section>
+
+    <!-- TIMER + GOAL -->
+    <section class="main-grid">
+
+        <article class="study-card timer-card">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">STAY FOCUSED</p>
+                    <h2>Focus Timer</h2>
+                </div>
+                <span class="live-dot"><i class="fa-solid fa-circle" style="font-size: 7px;"></i> FOCUS</span>
+            </div>
+
+            <div class="timer-tabs">
+                <button type="button" class="timer-tab active" data-minutes="25">Focus</button>
+                <button type="button" class="timer-tab" data-minutes="5">Short Break</button>
+                <button type="button" class="timer-tab" data-minutes="15">Long Break</button>
+            </div>
+
+            <div class="timer-circle">
+                <div>
+                    <h1 id="timerDisplay">25:00</h1>
+                    <p id="timerStatus">Ready to focus?</p>
+                </div>
+            </div>
+
+            <div class="timer-controls">
+                <button type="button" id="timerStart" class="primary-btn"><i class="fa-solid fa-play"></i> Start Focus</button>
+                <button type="button" id="timerReset" class="secondary-btn"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+            </div>
+
+            <p class="timer-hint">Focus on one task at a time.</p>
+        </article>
+
+        <article class="study-card goal-card">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">YOUR DAILY TARGET</p>
+                    <h2>Study Goal</h2>
+                </div>
+                <span class="goal-icon orange"><i class="fa-solid fa-bullseye"></i></span>
+            </div>
+
+            <div class="goal-number">
+                <h1 id="goalProgress">0%</h1>
+                <span id="goalHours">0 / 2 hours</span>
+            </div>
+
+            <div class="progress-track">
+                <div id="goalProgressBar"></div>
+            </div>
+
+            <label for="dailyGoal">Daily study goal (hours)</label>
+            <div class="goal-input-row">
+                <input type="number" id="dailyGoal" min="1" max="24" value="2">
+                <button type="button" id="saveGoal" class="primary-btn"><i class="fa-solid fa-check"></i> Save Goal</button>
+            </div>
+
+            <p class="muted-text">Set a realistic goal and keep going.</p>
+        </article>
+
+    </section>
+
+    <!-- TASKS + NOTES -->
+    <section class="content-grid">
+
+        <article class="study-card">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">PLAN YOUR DAY</p>
+                    <h2>My Tasks</h2>
+                </div>
+                <span class="count-badge" id="taskCount">0 tasks</span>
+            </div>
+
+            <form id="taskForm" class="add-form">
+                <input
+                    type="text"
+                    id="taskInput"
+                    placeholder="What do you need to study?"
+                    maxlength="120"
+                    required
+                >
+                <button type="submit" class="primary-btn"><i class="fa-solid fa-plus"></i> Add</button>
+            </form>
+
+            <div id="taskList" class="task-list">
+                <p class="empty-state">No tasks yet. Add your first task!</p>
+            </div>
+        </article>
+
+        <article class="study-card">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">YOUR IDEAS</p>
+                    <h2>My Study Notes</h2>
+                </div>
+                <span class="notes-icon blue"><i class="fa-solid fa-pen-nib"></i></span>
+            </div>
+
+            <input
+                type="text"
+                id="noteTitle"
+                class="note-title-input"
+                placeholder="Note title..."
+                maxlength="100"
+            >
+
+            <textarea
+                id="noteContent"
+                class="note-content-input"
+                placeholder="Write your study notes here..."
+                rows="5"
+            ></textarea>
+
+            <button type="button" id="saveNote" class="primary-btn full-btn"><i class="fa-regular fa-floppy-disk"></i> Save Note</button>
+
+            <div id="notesList" class="notes-list">
+                <p class="empty-state">Your saved notes will appear here.</p>
+            </div>
+        </article>
+
+    </section>
+
+    <!-- SCHEDULE -->
+    <section class="study-card schedule-card">
+
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">ORGANIZE YOUR TIME</p>
+                <h2>Study Schedule</h2>
+            </div>
+            <span class="schedule-icon purple"><i class="fa-solid fa-calendar-days"></i></span>
+        </div>
+
+        <form id="scheduleForm" class="schedule-form">
+
+            <input
+                type="text"
+                id="scheduleSubject"
+                placeholder="Subject / Activity"
+                maxlength="100"
+                required
+            >
+
+            <input type="date" id="scheduleDate" required>
+
+            <input type="time" id="scheduleTime" required>
+
+            <button type="submit" class="primary-btn"><i class="fa-solid fa-calendar-plus"></i> Add Schedule</button>
+
+        </form>
+
+        <div id="scheduleList" class="schedule-list">
+            <p class="empty-state">No schedule added yet.</p>
+        </div>
+
+    </section>
+
+    <!-- STATISTICS -->
+    <section class="study-card statistics-card">
+
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">KEEP IMPROVING</p>
+                <h2>Study Statistics</h2>
+            </div>
+            <span class="stats-icon green"><i class="fa-solid fa-chart-line"></i></span>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <span>Total Focus Sessions</span>
+                <h2 id="totalSessions">0</h2>
+            </div>
+
+            <div class="stat-box">
+                <span>Total Focus Minutes</span>
+                <h2 id="totalMinutes">0</h2>
+            </div>
+
+            <div class="stat-box">
+                <span>Tasks Completed</span>
+                <h2 id="totalCompleted">0</h2>
+            </div>
+        </div>
+
+        <h3 class="weekly-title">Last 7 Days</h3>
+        <div id="weeklyChart" class="weekly-chart"></div>
+
+    </section>
+
+    <footer class="study-footer">
+        Made for your progress · ZUNIO
+    </footer>
+
+</main>
+
+<script type="module" src="../JS/self-study.js"></script>
+
+</body>
+</html>
