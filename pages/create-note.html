@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f97316">
+    <title>Zunio | Create Note</title>
+    <link rel="stylesheet" href="../css/create-note.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="community.html" class="logo">ZUNIO<span>.</span></a>
+
+    <div class="top-actions">
+        <a href="profile.html" class="header-link">My Profile</a>
+        <a href="community.html" class="header-link">Community</a>
+    </div>
+</header>
+
+<main class="create-container">
+
+    <div class="page-heading">
+        <a href="profile.html" class="back-link">← Back to Profile</a>
+        <h1>Create Study Note</h1>
+        <p>Write your knowledge and share it with the community.</p>
+    </div>
+
+    <section class="editor-card">
+
+        <div class="author-box">
+            <img id="authorAvatar" src="" alt="Profile avatar" hidden>
+            <div id="authorInitial" class="author-initial">Z</div>
+
+            <div class="author-info">
+                <strong id="authorName">Loading...</strong>
+                <span id="authorId">Account ID: Loading...</span>
+            </div>
+        </div>
+
+        <form id="createNoteForm">
+
+            <div class="form-group">
+                <label for="noteTitle">Note Title</label>
+                <input
+                    type="text"
+                    id="noteTitle"
+                    maxlength="150"
+                    placeholder="Enter your note title..."
+                    required
+                >
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="noteCategory">Category</label>
+                    <select id="noteCategory" required>
+                        <option value="">Choose category</option>
+                        <option value="Education">Education</option>
+                        <option value="Science">Science</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Languages">Languages</option>
+                        <option value="History">History</option>
+                        <option value="Business">Business</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="noteCollection">Collection</label>
+                    <select id="noteCollection">
+                        <option value="">No collection</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="content-label">
+                    <label for="noteContent">Your Note</label>
+                    <span id="characterCount">0 / 20000</span>
+                </div>
+
+                <textarea
+                    id="noteContent"
+                    rows="14"
+                    maxlength="20000"
+                    placeholder="Start writing your study note here..."
+                    required
+                ></textarea>
+            </div>
+
+            <div class="editor-footer">
+                <p id="formMessage" role="status"></p>
+
+                <div class="editor-buttons">
+                    <button id="draftButton" class="draft-button" type="button">
+                        Save Draft
+                    </button>
+
+                    <button id="publishButton" class="publish-button" type="submit">
+                        Publish Note
+                    </button>
+                </div>
+            </div>
+
+        </form>
+    </section>
+
+</main>
+
+<script type="module" src="../JS/create-note.js"></script>
+</body>
+</html>
